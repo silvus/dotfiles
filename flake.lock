@@ -151,11 +151,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1796376319,
-        "narHash": "sha256-u8YLo1gsLXiSM6oXVREoeZ8JVP8YKo9qz/PGTZMca9g=",
+        "lastModified": 1796378203,
+        "narHash": "sha256-3Hz1ysnxl7j/BK5vJXC1sYf50/4g4suNOl+H+OFXFTQ=",
         "ref": "refs/heads/main",
-        "rev": "0cadd258fe89e4e522bfc4c027bd6113872276cc",
-        "revCount": 89,
+        "rev": "717487ef5a5f07052b3b3e098ca2fcacf8a54c87",
+        "revCount": 90,
         "type": "git",
         "url": "ssh://silvus@a.silvus.fr/data/git/mdorg"
       },
