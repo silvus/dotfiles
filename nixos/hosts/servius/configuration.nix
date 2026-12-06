@@ -66,7 +66,8 @@ in
     modesetting.enable = true;
     powerManagement.enable = false;
     open = false; # Proprietary driver only for Kepler
-    nvidiaSettings = true;
+    # nvidia-settings 470 requires gtk2 (broken since 26.11, removed before 27.05).
+    nvidiaSettings = false;
     # GTX 650 (Kepler): only supported by the 470 legacy driver
     package = config.boot.kernelPackages.nvidiaPackages.legacy_470;
   };
@@ -77,8 +78,6 @@ in
   # but render the desktop at 1920x1080: the GPU scales it 2x.
   # ViewPortOut (in 4K pixels) compensates the TV overscan: margins L=40 R=38 T=22 B=20.
   # ForceFullCompositionPipeline: vsync every frame, no tearing (no compositor with awesome).
-  # Can be tested with:
-  # nvidia-settings --assign CurrentMetaMode="DPY-2: 3840x2160_30 { ViewPortIn=1920x1080, ViewPortOut=3762x2118+40+22, ForceFullCompositionPipeline=On }"
   services.xserver.screenSection = ''
     Option "MetaModes" "DPY-2: 3840x2160 { ViewPortIn=1920x1080, ViewPortOut=3762x2118+40+22, ForceFullCompositionPipeline=On }"
   '';

@@ -2,11 +2,11 @@
   description = "Silvus's NixOS Configuration";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -33,7 +33,7 @@
     # Parametric 3D CAD (desktop app + MCP CLI)
     # Pinned to a release tag: bump the tag, then `nix flake update solidcraft`
     solidcraft = {
-      url = "github:tangency-labs/solidcraft/v0.40.0";
+      url = "github:tangency-labs/solidcraft/v0.57.0";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
   };
