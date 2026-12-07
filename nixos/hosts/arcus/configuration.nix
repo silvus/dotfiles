@@ -7,6 +7,7 @@
     ../../modules/profiles/server.nix
     # ../../modules/development
     ../../modules/development/php.nix
+    ../../modules/mdorg.nix
   ];
 
   # Per-host, not shared via base.nix.
