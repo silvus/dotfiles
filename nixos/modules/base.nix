@@ -217,13 +217,13 @@
   # SystemMaxFileSize: prevents large single files
   # MaxRetentionSec: time-based pruning
   # RuntimeMaxUse: cap for /run/log/journal
-  services.journald.settings.Journal = {
-    SystemMaxUse = "1G";
-    SystemKeepFree = "500M";
-    SystemMaxFileSize = "100M";
-    MaxRetentionSec = "1month";
-    RuntimeMaxUse = "200M";
-  };
+  services.journald.extraConfig = ''
+    SystemMaxUse=1G
+    SystemKeepFree=500M
+    SystemMaxFileSize=100M
+    MaxRetentionSec=1month
+    RuntimeMaxUse=200M
+  '';
 
   # Limit logs space
   services.logrotate = {
