@@ -66,7 +66,7 @@ function __fish_prompt_init --description 'One-time setup shared by fish_prompt 
     set -g __fish_git_prompt_color_untrackedfiles normal
     set -g __fish_git_prompt_color_cleanstate green --bold
 
-    # Once a commandline is submitted, redraw its prompt in a minimal form
+    # Once a commandline is submitted, redraw its prompt without the right part
     set -g fish_transient_prompt 1
 end
 
@@ -119,14 +119,6 @@ end
 
 function fish_prompt --description 'Write out the left prompt'
     __fish_prompt_init
-
-    # Transient (already-submitted) prompt line: time + folder path + $
-    # (no status/exec time here: --final-rendering runs before the commandline
-    # is executed, so $status would reflect the previous command, not this one)
-    if test "$argv[1]" = --final-rendering
-        printf '[%s%s%s]─[%s%s%s] $ ' "$__fish_color_blue" (date +%H:%M:%S) "$__fish_color_normal" "$__fish_color_green" (prompt_pwd) "$__fish_color_normal"
-        return
-    end
 
     # Change $ color if the user hasn't write permissions on the current directory
     set -l __fish_color_permission $__fish_color_normal
