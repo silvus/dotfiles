@@ -626,6 +626,14 @@ def init_cli_arg():
         default=False,
     )
     parser.add_argument(
+        "--update",
+        "--upgrade",
+        dest="update",
+        action="store_true",
+        help="Same as the 'update' command (alias: --upgrade)",
+        default=False,
+    )
+    parser.add_argument(
         "command",
         nargs="?",
         default=None,
@@ -637,6 +645,11 @@ def init_cli_arg():
         # Not a real command (e.g. a positional prompt meant for the agent)
         agent_args = [args.command] + agent_args
         args.command = None
+
+    if args.update:
+        if args.command not in (None, "update", "upgrade"):
+            parser.error(f"--update can't be combined with '{args.command}'")
+        args.command = "update"
 
     args.agent_args = agent_args
     return args
