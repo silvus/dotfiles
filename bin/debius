@@ -24,7 +24,7 @@ import sys
 import time
 
 __author__ = "Silvus"
-__version__ = "2026.11"
+__version__ = "2026.12"
 
 # Paths
 PATH_SCRIPT = os.path.basename(__file__)
@@ -161,10 +161,10 @@ def exec_user(shell_cmd, cwd=None, **kwargs):
     """
     if cwd:
         shell_cmd = f"cd {shlex.quote(cwd)} && {shell_cmd}"
-    cmd = ["incus", "exec", CONTAINER]
-    if cwd:
-        cmd += ["--cwd", cwd]
-    return run(cmd + ["--", "su", "-", RUN_USER, "-c", shell_cmd], **kwargs)
+    return run(
+        ["incus", "exec", CONTAINER, "--", "su", "-", RUN_USER, "-c", shell_cmd],
+        **kwargs,
+    )
 
 
 def instance_state():
@@ -204,16 +204,19 @@ def remove_device(device_name):
     run(["incus", "config", "device", "remove", CONTAINER, device_name])
 
 
-def cleanup_devices():
+def cleanup_devices(devices):
     """
     Remove all instance-local devices except those in DEVICES_KEEP.
+
+    :param devices: Current instance-local devices, from instance_devices().
+    :return: The remaining devices.
     """
-    to_remove = [d for d in instance_devices() if d not in DEVICES_KEEP]
-    if not to_remove:
-        return
-    log.info("Removing devices: %s", ", ".join(to_remove))
-    for dev in to_remove:
-        remove_device(dev)
+    to_remove = [d for d in devices if d not in DEVICES_KEEP]
+    if to_remove:
+        log.info("Removing devices: %s", ", ".join(to_remove))
+        for dev in to_remove:
+            remove_device(dev)
+    return {k: v for k, v in devices.items() if k not in to_remove}
 
 
 def remove_missing_mounts():
@@ -254,7 +257,14 @@ def wait_until(check_cmd, what, timeout_s, poll_interval_s):
 
 
 def wait_for_boot():
-    wait_until("true", f"{CONTAINER} to boot", BOOT_TIMEOUT_S, BOOT_POLL_INTERVAL_S)
+    # --wait blocks until boot is finished; degraded (a failed unit) is still usable
+    wait_until(
+        f"state=$(timeout {BOOT_TIMEOUT_S} systemctl is-system-running --wait); "
+        '[ "$state" = running ] || [ "$state" = degraded ]',
+        f"{CONTAINER} to boot",
+        BOOT_TIMEOUT_S,
+        BOOT_POLL_INTERVAL_S,
+    )
 
 
 def add_disk_device(device_name, path):
@@ -284,15 +294,37 @@ def add_disk_device(device_name, path):
     )
 
 
-def import_store_paths(paths):
+def missing_store_paths(paths):
+    """
+    :param paths: Store paths.
+    :return: Those not valid in the container's Nix store, in the same order.
+    """
+    result = exec_root(
+        "xargs -r nix-store --check-validity --print-invalid",
+        tty=False,
+        input="\n".join(paths),
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    invalid = set(result.stdout.split())
+    return [p for p in paths if p in invalid]
+
+
+def import_store_paths(paths, what):
     """
     Copy store paths from the host into the container's Nix store.
 
-    `nix-store --import` as root: no signatures needed. Already present paths
-    are skipped by Nix.
+    Only the paths missing from the container are exported: `nix-store --export`
+    serializes everything it's given, even what the container already has.
+    `nix-store --import` as root: no signatures needed.
 
     :param paths: Store paths, each with its closure if it's to be used.
+    :param what: Description for logs.
     """
+    paths = missing_store_paths(list(dict.fromkeys(paths)))
+    if not paths:
+        return
+    log.info("Copying %s into %s (%d paths)...", what, CONTAINER, len(paths))
     with subprocess.Popen(
         ["nix-store", "--export", *paths], stdout=subprocess.PIPE
     ) as export:
@@ -335,9 +367,7 @@ def sync_project_inputs(path):
     paths = flake_archive_paths(json.loads(archive.stdout))
     # The project itself is mounted, no need to copy it
     paths = paths[1:]
-    if paths:
-        log.info("Copying flake inputs into %s...", CONTAINER)
-        import_store_paths(paths)
+    import_store_paths(paths, "flake inputs")
 
 
 def sync_env():
@@ -359,8 +389,7 @@ def sync_env():
         stdout=subprocess.PIPE,
         text=True,
     ).stdout.split()
-    log.info("Copying it into %s...", CONTAINER)
-    import_store_paths(closure)
+    import_store_paths(closure, "the debius environment")
     exec_user(f"nix-env --set {shlex.quote(out)} && nix-env --delete-generations old")
 
 
@@ -451,6 +480,7 @@ def start_container():
     remove_missing_mounts()
     run(["incus", "start", CONTAINER])
     wait_for_boot()
+    sync_gateway_ca()
 
 
 def ensure_container_ready():
@@ -460,10 +490,8 @@ def ensure_container_ready():
     state = instance_state()
     if state is None:
         launch_and_provision()
-    else:
-        if state == "Stopped":
-            start_container()
-        sync_gateway_ca()
+    elif state == "Stopped":
+        start_container()
 
 
 def restart_container():
@@ -472,6 +500,7 @@ def restart_container():
     remove_missing_mounts()
     run(["incus", "restart", CONTAINER])
     wait_for_boot()
+    sync_gateway_ca()
 
 
 def update_container():
@@ -481,7 +510,8 @@ def update_container():
     require_container()
     if instance_state() == "Stopped":
         start_container()
-    sync_gateway_ca()
+    else:
+        sync_gateway_ca()
     sync_env()
     log.info("Upgrading Debian packages...")
     exec_root(
@@ -511,11 +541,12 @@ def gc_container():
     run_gc()
 
 
-def mount_current_project():
+def mount_current_project(devices):
     """
     Ensure the current working directory is mounted into the container at
     the same path, under a device name derived from its basename.
 
+    :param devices: Current instance-local devices, from instance_devices().
     :return: (path, device_name)
     """
     path = os.getcwd()
@@ -525,7 +556,7 @@ def mount_current_project():
         log.error("Could not derive a device name from the current directory: %s", path)
         sys.exit(1)
 
-    if device_name not in instance_devices():
+    if device_name not in devices:
         add_disk_device(device_name, path)
 
     return path, device_name
@@ -537,37 +568,64 @@ def has_dev_shell(path):
     """
     try:
         with open(os.path.join(path, "flake.nix"), encoding="utf-8") as f:
-            return "devShell" in f.read()
+            # Ignore comments
+            return any("devShell" in line.split("#", 1)[0] for line in f)
     except OSError:
         return False
 
 
-def launch_agent(agent, path, device_name, agent_args=(), develop=True):
+def dev_shell_stale(path, profile, stamp):
+    """
+    :return: True if the dev shell profile is missing, or older than the
+        project's flake.nix or flake.lock (stamp: set at its last build).
+    """
+    nix_file = shlex.quote(os.path.join(path, "flake.nix"))
+    lock_file = shlex.quote(os.path.join(path, "flake.lock"))
+    result = exec_root(
+        f"[ -e {profile} ] && [ -e {stamp} ] && "
+        f"! [ {nix_file} -nt {stamp} ] && ! [ {lock_file} -nt {stamp} ]",
+        tty=False,
+        check=False,
+    )
+    return result.returncode != 0
+
+
+def launch_agent(agent, path, device_name, agent_args=(), develop=True, refresh=False):
     """
     Launch the agent CLI inside the container as RUN_USER, in path.
 
     With a flake dev shell, run it through `nix develop`, saved as a profile
     (GC root) so the shell's tools survive the GC (debius update or gc) between sessions.
+    The profile is reused as is (no flake evaluation, no inputs copy) until
+    the project's flake.nix or flake.lock changes.
 
     :param agent: Agent binary (e.g. "claude", "codex", or "bash").
     :param path: Project directory (same path in the container).
     :param device_name: Project device name, used to name its dev shell profile.
     :param agent_args: Extra CLI arguments forwarded to the agent as-is.
     :param develop: False to never use `nix develop`.
+    :param refresh: True to rebuild the dev shell even if the flake didn't change.
     """
     agent_cmd = " ".join([shlex.quote(agent), *(shlex.quote(a) for a in agent_args)])
 
     if develop and has_dev_shell(path):
-        sync_project_inputs(path)
         profile = shlex.quote(f"{DEVSHELL_DIR}/devshell-{device_name}")
-        # touch (the profile and its current generation): keeps the GC from
-        # dropping the shell of a project in use
-        agent_cmd = (
-            f"mkdir -p {DEVSHELL_DIR} && "
-            f'touch -h {profile} "{DEVSHELL_DIR}/$(readlink {profile})" 2>/dev/null; '
-            f"exec nix develop --profile {profile} --command {agent_cmd}"
-        )
+        stamp = shlex.quote(f"{DEVSHELL_DIR}/devshell-{device_name}.stamp")
+        if refresh or dev_shell_stale(path, profile, stamp):
+            sync_project_inputs(path)
+            log.info("Building the project dev shell...")
+            exec_user(
+                f"mkdir -p {DEVSHELL_DIR} && "
+                f"nix develop --profile {profile} --command true && touch {stamp}",
+                cwd=path,
+            )
         log.info("Using the project dev shell")
+        # touch (the profile, its current generation and the stamp): keeps the
+        # GC from dropping the shell of a project in use
+        agent_cmd = (
+            f'touch -h {profile} "{DEVSHELL_DIR}/$(readlink {profile})" {stamp} '
+            f"2>/dev/null; exec nix develop {profile} --command {agent_cmd}"
+        )
 
     exec_user(agent_cmd, cwd=path)
 
@@ -626,6 +684,14 @@ def init_cli_arg():
         default=False,
     )
     parser.add_argument(
+        "-r",
+        "--refresh",
+        action="store_true",
+        help="Rebuild the project's dev shell even if its flake.nix and flake.lock "
+        "didn't change (e.g. after editing a file the flake imports)",
+        default=False,
+    )
+    parser.add_argument(
         "--update",
         "--upgrade",
         dest="update",
@@ -677,23 +743,19 @@ def main():
 
         ensure_container_ready()
 
+        devices = instance_devices()
         if args.cleanup:
-            cleanup_devices()
+            devices = cleanup_devices(devices)
 
-        path, device_name = mount_current_project()
+        path, device_name = mount_current_project(devices)
         launch_agent(
             args.agent,
             path,
             device_name,
             agent_args=args.agent_args,
             develop=not args.no_develop,
+            refresh=args.refresh,
         )
-
-    except subprocess.CalledProcessError as exc:
-        log.error(exc)
-        if DEBUG:
-            raise
-        return 1
 
     except Exception as exc:
         log.error(exc)
