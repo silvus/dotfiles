@@ -22,14 +22,11 @@
     ../mounts/torrents.nix
     # ../mounts/doc.nix
     ../development
-    ../development/go.nix
-    ../development/rust.nix
     ../development/python.nix
     ../development/nix.nix
     ../development/lua.nix
     ../development/bash.nix
     ../development/markdown.nix
-    # ../development/php.nix
     ../development/containers.nix
     ../mdorg.nix
     ../movies.nix

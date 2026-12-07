@@ -47,14 +47,11 @@ in
     # ../../modules/mounts/tvshows.nix
     # ../../modules/mounts/doc.nix
     # ../../modules/development
-    # ../../modules/development/go.nix
-    # ../../modules/development/rust.nix
     # ../../modules/development/python.nix
     # ../../modules/development/nix.nix
     # ../../modules/development/lua.nix
     # ../../modules/development/bash.nix
     # ../../modules/development/markdown.nix
-    # ../../modules/development/php.nix
   ];
 
   # Per-host, not shared via base.nix.

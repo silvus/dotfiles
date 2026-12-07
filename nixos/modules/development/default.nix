@@ -2,12 +2,6 @@
 
 {
   environment.systemPackages = with pkgs; [
-    # Core development tools
-    cmake
-    pkg-config
-    gcc
-    clang
-
     # Formatter
     dprint
     # dprint-plugins.dprint-plugin-toml

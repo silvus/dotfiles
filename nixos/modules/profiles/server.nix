@@ -15,8 +15,6 @@
     # ../mounts/torrents.nix
     # ../mounts/doc.nix
     ../development
-    # ../development/go.nix
-    # ../development/rust.nix
     # ../development/python.nix
     # ../development/nix.nix
     # ../development/lua.nix
