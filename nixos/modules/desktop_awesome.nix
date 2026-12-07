@@ -34,16 +34,16 @@
 
     # Notification daemon and utilities (zenity equivalent)
     zenity # Display GTK dialogs from shell scripts
-    libnotify # Send desktop notifications
+    # libnotify # Send desktop notifications
     # dunst              # Lightweight notification daemon
 
     # Suckless tools (suckless-tools equivalent: dmenu)
-    dmenu
+    # dmenu
     rofi
 
     # Terminal emulator
-    rxvt-unicode
-    rxvt-unicode-emoji
+    # rxvt-unicode
+    # rxvt-unicode-emoji
 
     # System tray applications
     networkmanagerapplet

@@ -18,7 +18,7 @@
 
     wezterm # Terminal emulator
     # rxvt-unicode         # Terminal emulator
-    ghostty # Terminal emulator
+    # ghostty # Terminal emulator
 
     thunar # File manager
     thunar-volman
@@ -51,10 +51,10 @@
     pulseaudio # Sound server
     pavucontrol # Volume mixer GUI
     playerctl # MPRIS control interface
-    moc # Music player
+    # moc # Music player
     mot.packages.${pkgs.stdenv.hostPlatform.system}.default # music on terminal
     # termusic             # Music player
-    monolith # Website archiver
+    # monolith # Website archiver
     eom # Image viewer
 
     # System utilities
@@ -62,7 +62,7 @@
     rink # Calculator
     xdg-utils # Desktop integration
     gparted # Partition manager
-    gnome-disk-utility # Disk management
+    # gnome-disk-utility # Disk management
     file-roller # Archive manager
     # dconf-editor         # GTK configuration editor
     libnotify # Notifications
@@ -157,15 +157,15 @@
         # source-serif # For Typst
         noto-fonts
         noto-fonts-color-emoji
-        font-awesome
+        # font-awesome
         terminus_font_ttf # For terminals
       ]
       ++ (with pkgs.nerd-fonts; [
         hack
         dejavu-sans-mono
-        inconsolata
-        jetbrains-mono
-        liberation
+        # inconsolata
+        # jetbrains-mono
+        # liberation
       ]);
 
     fontconfig.defaultFonts = {

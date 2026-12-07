@@ -7,6 +7,6 @@
     # python lsp
     ty
     ruff
-    python313Packages.ruff
+    # python313Packages.ruff
   ];
 }
