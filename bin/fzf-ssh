@@ -45,10 +45,17 @@ function fzf-ssh () {
 		return 0
 	fi
 
-	if [ -n "$TMUX" ]; then
-		tmux new-window -n "$selected_host" "$SSH_PATH $selected_host $SSH_COMMAND"
+	if [ -n "$REMOTE_SCRIPT" ]; then
+		# Single quotes keep $HOME unexpanded until it reaches the remote shell
+		if [ -n "$TMUX" ]; then
+			tmux new-window -n "$selected_host" "$SSH_PATH -- $selected_host sh -c '$REMOTE_SCRIPT'"
+		else
+			"$SSH_PATH" -- "$selected_host" sh -c "$REMOTE_SCRIPT"
+		fi
+	elif [ -n "$TMUX" ]; then
+		tmux new-window -n "$selected_host" "$SSH_PATH $selected_host"
 	else
-		$SSH_PATH "$selected_host" $SSH_COMMAND
+		"$SSH_PATH" "$selected_host"
 	fi
 }
 
@@ -58,7 +65,7 @@ HOME="/home/$(whoami)"
 # Defaults
 SSH_PATH="$(command -v ssh)"
 SSH_LABEL="SSH"
-SSH_COMMAND=""
+REMOTE_SCRIPT=""
 
 # Flags
 while getopts "hm" opt; do
@@ -69,7 +76,9 @@ while getopts "hm" opt; do
 		m)
 			SSH_PATH="$(command -v mosh)"
 			SSH_LABEL="Mosh"
-			SSH_COMMAND="$HOME/.dotfiles/bin/tmuxdev"
+			# Evaluated on the remote host: remote username may differ from the local one
+			# Must not contain single quotes (wrapped in '' for tmux new-window)
+			REMOTE_SCRIPT='for f in "$HOME/.dotfiles/bin/tmuxdev" /home/silvus/.dotfiles/bin/tmuxdev; do [ -x "$f" ] && exec "$f"; done; exec "${SHELL:-sh}" -l'
 			;;
 	esac
 done
