@@ -75,12 +75,12 @@ class FolderConfig(TypedDict):
 # Folders configuration
 SYNCTHING_FOLDERS: dict[str, FolderConfig] = {
     # Dev
-    "dev": {
-        "path": "/data/dev",
-        "rescanIntervals": 10800,
-        "fsWatcherEnabled": True,
-        "devices": ["virtus", "servius", "noctus", "gladius", "auxilius"],
-    },
+    # "dev": {
+    #     "path": "/data/dev",
+    #     "rescanIntervals": 10800,
+    #     "fsWatcherEnabled": True,
+    #     "devices": ["virtus", "servius", "noctus", "gladius", "auxilius"],
+    # },
     "work": {
         "path": "/data/work",
         "label": "work",
