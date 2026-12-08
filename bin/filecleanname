@@ -9,8 +9,8 @@
 # Inspiration : http://crunchbang.org/forums/viewtopic.php?id=17067
 # -----------------------------------------------
 
-find . -maxdepth 1 -type f -printf '%f\n' | while read -r FILE
-do
-	mv -v -- "$FILE" $(echo $FILE | tr ' ' '_' | tr -d '[{}(),\!]' | tr -d "\'" | tr '[A-Z]' '[a-z]' | sed 's/\([0-9][0-9]\)-/\1_/')
+find . -maxdepth 1 -type f -printf '%f\n' | while read -r FILE; do
+	NEW="$(echo "$FILE" | tr ' ' '_' | tr -d '[{}(),\!]' | tr -d "\'" | tr '[:upper:]' '[:lower:]' | sed 's/\([0-9][0-9]\)-/\1_/')"
+	[[ "$NEW" == "$FILE" ]] || mv -v -- "$FILE" "$NEW"
 done
 exit 0
