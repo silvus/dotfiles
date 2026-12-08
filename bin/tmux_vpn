@@ -13,42 +13,18 @@ if [[ $1 == '-h' || $1 == '--help' || $1 == '-?' ]]; then
 	exit 0
 fi
 
-# Determine vpn state
-vpn_status() {
+# Silent exit if no WireGuard or OpenVPN (tun) interface in this network namespace
+# (the torrent VPN lives in its own namespace, so it doesn't count)
+if [[ -z "$(ip -br link show type wireguard 2>/dev/null)$(ip -br link show type tun 2>/dev/null)" ]]; then
+	exit 0
+fi
 
-	# Get volume state
-	VPN_ON=0
-	if ip a show tun0 up >/dev/null; then
-		VPN_ON=1
-	fi
+# Fallback: plain ASCII if a tty or not a utf 8 term (same test as tmux_sound and tmux_battery)
+client_tty=$(tmux display-message -p '#{client_tty}')
+if [[ "$client_tty" == /dev/tty* || $TERM == linux || $TERM == dumb || ! "$LANG" =~ "UTF-8" ]]; then
+	icon="VPN"
+else
+	icon="🛡️"
+fi
 
-	# Silent exit if vpn is off
-	if [[ "$VPN_ON" -eq 0 ]]; then
-		exit 0
-	fi
-}
-
-# Apply the correct color to the volume status prompt
-apply_colors() {
-	if [[ "$VPN_ON" -eq 1 ]]; then
-		COLOR="white"
-	elif [[ "$VPN_ON" -eq 0 ]]; then
-		COLOR="red"
-	else
-		COLOR="yellow"
-	fi
-}
-
-# Print the vpn status
-print_status() {
-	ASCII=""
-	if ((VPN_ON)); then
-		ASCII="🛡️"
-	fi
-
-	printf "#[bg=black]#[fg=%s] %s #[default] " "$COLOR" "$ASCII"
-}
-
-vpn_status
-apply_colors
-print_status
+printf "#[bg=black]#[fg=white] %s #[default] " "$icon"
