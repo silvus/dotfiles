@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 
 # Launch random video playlist
-/usr/bin/mpv --shuffle /data/videos/clips &
+mpv --shuffle /data/videos/clips &
 
 sleep 2
 
 # Force focus mpv
-/usr/bin/xdotool search --class 'mpv' windowactivate &
+xdotool search --class 'mpv' windowactivate &
 
