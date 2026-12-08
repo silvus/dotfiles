@@ -1,0 +1,10 @@
+# X session setup, for every window manager
+# Sourced by display managers (LightDM, GDM on X11, SDDM, NixOS xsession) and by ~/.xinitrc for startx
+# Wayland compositors don't read it: niri/sway have their own input settings, GNOME uses dconf
+
+if command -v xset >/dev/null 2>&1; then
+	# Keyboard repeat: start after 200 ms, then 36 per second (~28 ms)
+	xset r rate 200 36
+	# No bell
+	xset b off
+fi

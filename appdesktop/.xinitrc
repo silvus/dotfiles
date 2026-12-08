@@ -2,10 +2,16 @@
 
 # Update Xresources
 # ------------------------------------------------------
-xrdb -merge -I$HOME ~/.Xresources
+xrdb -merge -I"$HOME" "$HOME/.Xresources"
 # Include specific Xresources if needed
 if [[ -f "$HOME/.dotfiles/custom/Xresources" ]]; then
-	xrdb -merge -I$HOME/.dotfiles/custom/Xresources
+	xrdb -merge -I"$HOME" "$HOME/.dotfiles/custom/Xresources"
+fi
+
+# Settings shared with display manager sessions
+# ------------------------------------------------------
+if [[ -f "$HOME/.xprofile" ]]; then
+	source "$HOME/.xprofile"
 fi
 
 # Keyboard config

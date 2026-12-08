@@ -66,7 +66,7 @@
     enable = true;
 
     # Keyboard repeat: start after 200 ms, then every 28 ms
-    # Default 500 / 30
+    # X default: 660 ms, 25/s.
     autoRepeatDelay = 200;
     autoRepeatInterval = 28;
 
@@ -108,12 +108,10 @@
         ${pkgs.xset}/bin/xset s 2100 2100
         # Power off screen after 45 min
         ${pkgs.xset}/bin/xset dpms 2700 2700 2700
-        # Disable the X bell
-        ${pkgs.xset}/bin/xset b off
 
-        ${pkgs.xrdb}/bin/xrdb -merge -I$HOME ~/.Xresources
+        ${pkgs.xrdb}/bin/xrdb -merge -I"$HOME" "$HOME/.Xresources"
         if [ -f "$HOME/.dotfiles/custom/Xresources" ]; then
-          ${pkgs.xrdb}/bin/xrdb -merge -I$HOME/.dotfiles/custom/Xresources
+          ${pkgs.xrdb}/bin/xrdb -merge -I"$HOME" "$HOME/.dotfiles/custom/Xresources"
         fi
 
         # Auto launcher
