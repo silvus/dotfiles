@@ -12,7 +12,7 @@
 # quotes in "<string>" are not escaped properly. This is a problem with the output of `xprop`,
 # reported upstream: https://bugs.freedesktop.org/show_bug.cgi?id=66807
 
-PROGNAME=`basename "$0"`
+PROGNAME=$(basename "$0")
 
 # Wayland version (https://gist.github.com/crispyricepc/f313386043395ff06570e02af2d9a8e0)
 # Dependencies:
@@ -58,7 +58,7 @@ else
 
     {
         # Run xwininfo, get window id
-        window_id=`xwininfo -int | sed -nre "s/^xwininfo: Window id: ($match_int) .*$/\1/p"`
+        window_id=$(xwininfo -int | sed -nre "s/^xwininfo: Window id: ($match_int) .*$/\1/p")
         echo "id=$window_id"
 
         # Run xprop, transform its output into i3 criteria. Handle fallback to

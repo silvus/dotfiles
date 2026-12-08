@@ -6,7 +6,7 @@ export NOTE_PATH="${SILVUSDOC:-/data/doc}"
 export TODO_PATH="$NOTE_PATH/01_todo.md"
 
 if [[ -z $TMUX ]]; then
-	(cd "$NOTE_PATH" && nvim "$TODO_PATH")
+	(cd "$NOTE_PATH" && "${EDITOR:-hx}" "$TODO_PATH")
 else
 	tmuxdev -p "$TODO_PATH"
 fi

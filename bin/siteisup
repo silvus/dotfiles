@@ -23,13 +23,16 @@ fi
 
 host="$1"
 
-while getopts hvg OPTIONS; do
+while getopts h OPTIONS; do
     case "$OPTIONS" in
         h)
             usage
             exit 0 ;;
+        *)
+            usage
+            exit 1 ;;
     esac
-done ;
+done
 
 # Loop
 # ------------------------------------------------------------

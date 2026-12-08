@@ -77,6 +77,9 @@ while getopts "hm" opt; do
 			# Must not contain single quotes (wrapped in '' for tmux new-window)
 			REMOTE_SCRIPT='for f in "$HOME/.dotfiles/bin/tmuxdev" /home/silvus/.dotfiles/bin/tmuxdev; do [ -x "$f" ] && exec "$f"; done; exec "${SHELL:-sh}" -l'
 			;;
+		*)
+			print_usage
+			;;
 	esac
 done
 
