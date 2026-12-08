@@ -1,32 +1,27 @@
 #!/usr/bin/env bash
 
-# Extract a package without pain
+# Extract an archive without pain
 # -----------------------------------------------------------------------------
-if [[ -f "$1" ]]; then
-	case "$1" in
-		(*.7z)      7z x "$1" ;;
-		(*.lzma)    unlzma "$1" ;;
-		(*.rar)     unrar x "$1" ;;
-		(*.tar)     tar xvf "$1" ;;
-		(*.tar.bz2) tar xvjf "$1" ;;
-		(*.bz2)     bunzip2 "$1" ;;
-		(*.tar.gz)  tar xvzf "$1" ;;
-		(*.gz)      gunzip "$1" ;;
-		(*.tar.xz)  tar Jxvf "$1" ;;
-		(*.xz)      xz -d "$1" ;;
-		(*.zst)     tar xaf "$1" ;;
-		(*.txz)     tar Jxvf "$1" ;;
-		(*.tbz2)    tar xvjf "$1" ;;
-		(*.tgz)     tar xvzf "$1" ;;
-		(*.zip)     unzip "$1" ;;
-		(*.Z)       uncompress ;;
-		(*.deb)     ar x "$1"; tar -xvzf "data.tar.gz" ;;
-		(*)         echo "Don't know how to extract \"$1\""
-					exit 1;;
-	esac
-else
-	echo "Error: \"$1\" is not a valid file"
+if [[ ! -f "$1" ]]; then
+	echo "Error: \"$1\" is not a valid file" >&2
 	exit 1
 fi
 
-exit 0
+case "$1" in
+	# tar detects the compression itself (gz, bz2, xz, zst, lzma...)
+	(*.tar | *.tar.* | *.tgz | *.tbz | *.tbz2 | *.txz | *.tzst) tar xvf "$1" ;;
+	(*.7z)   7z x "$1" ;;
+	(*.rar)  unrar x "$1" ;;
+	(*.zip)  unzip "$1" ;;
+	(*.deb)  ar x "$1" && tar xvf data.tar.* ;;
+	(*.lzma) unlzma "$1" ;;
+	(*.bz2)  bunzip2 "$1" ;;
+	(*.gz)   gunzip "$1" ;;
+	(*.xz)   xz -d "$1" ;;
+	(*.zst)  zstd -d "$1" ;;
+	(*.Z)    uncompress "$1" ;;
+	(*)
+		echo "Don't know how to extract \"$1\"" >&2
+		exit 1
+		;;
+esac
