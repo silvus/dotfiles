@@ -40,12 +40,12 @@ alias findandmovehereallfiles="find . -mindepth 2 -type f -print -exec mv {} . \
 
 # Programs
 # -----------------------------------------------------------------------------
-alias bat='batcat'
+command -v batcat >/dev/null 2>&1 && alias bat='batcat'
 # alias fd='fdfind'
 alias y='yazi'
 
 # Enable color support of ls and also add handy aliases
-if [ -x /usr/bin/dircolors ]; then
+if command -v dircolors >/dev/null 2>&1; then
     test -r ~/.dircolors && eval "$(dircolors -b ~/.dircolors)" || eval "$(dircolors -b)"
     alias ls='ls --color=auto'
     alias dir='dir --color=auto'
