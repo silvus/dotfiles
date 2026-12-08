@@ -2,15 +2,8 @@
 
 # Quick search in a directory for a string ($1).
 # -----------------------------------------------------------------------------
-if [[ -x "$(command -v rg 2>/dev/null)" ]]; then
+if command -v rg >/dev/null 2>&1; then
 	rg --no-ignore --hidden "$1" .
-elif [[ -x "$(command -v pt 2>/dev/null)" ]]; then
-	pt --hidden --follow "$1" .
-elif [[ -x "$(command -v ack-grep 2>/dev/null)" ]]; then
-	ack-grep "$1" .
-elif [[ -x "$(command -v ack 2>/dev/null)" ]]; then
-	ack "$1" .
 else
 	grep -rnI --exclude-dir=.git --color=always "$1" .
 fi
-
