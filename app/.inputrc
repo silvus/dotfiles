@@ -1,4 +1,16 @@
+# Keep the system defaults (Home/End, Delete...).  ~/.inputrc replaces them otherwise
+$include /etc/inputrc
 
-# Disable beep sound in tty
-# set bell-style none
-set bell-style visible
+# No bell at all (no beep, no flash)
+set bell-style none
+
+# Completion: case-insensitive, list candidates on the first Tab, coloured like ls
+set completion-ignore-case on
+set show-all-if-ambiguous on
+set colored-stats on
+
+# Up/Down: search history for lines starting with what is already typed
+"\e[A": history-search-backward
+"\e[B": history-search-forward
+"\eOA": history-search-backward
+"\eOB": history-search-forward
