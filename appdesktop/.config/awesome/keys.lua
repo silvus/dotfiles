@@ -514,11 +514,6 @@ keys.global = awful.util.table.join(
 		awful.spawn(config.home .. "/.dotfiles/bin/menu_shutdown", false)
 	end, { description = "shutdown", group = "launcher" }),
 
-	-- VPN
-	-- awful.key({ modkey, "Shift" }, "v", function()
-	-- 		awful.spawn(config.home .. "/.dotfiles/bin/dmenu_vpn", false)
-	-- 	end, {description = "launch vpn", group = "launcher"}),
-
 	-- Firefox refresh
 	-- awful.key({ modkey }, "r", function()
 	-- 	awful.spawn(config.home .. "/.dotfiles/bin/refresh_firefox", false)
