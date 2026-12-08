@@ -101,6 +101,8 @@ _prompt_pwd_length() {
 }
 
 # Check if python virtualenv is active
+# The venv is shown by this prompt: stop `activate` from prepending it to PS1 (not exported, so it doesn't leak to fish started from bash)
+VIRTUAL_ENV_DISABLE_PROMPT=true
 _is_virtualenv() {
 	if [[ ! -z "$VIRTUAL_ENV" ]]; then
 		_PYTHON_VENV="[${TXTPURPLE}$(basename "$(dirname "${VIRTUAL_ENV}")")${TXTRESET}]"

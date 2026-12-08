@@ -15,6 +15,11 @@ alias tree4="tree --dirsfirst -ChFLQ 4"
 alias tree5="tree --dirsfirst -ChFLQ 5"
 alias tree6="tree --dirsfirst -ChFLQ 6"
 
+# Functions, not scripts in bin/: a script's "cd" would only change its own subshell
+mkcd() { mkdir -p "$@" && cd "$_" || return; }
+tmpdir() { cd "$(mktemp -d)" || return; }
+tmpfile() { $EDITOR "$(mktemp)"; }
+
 # Misc
 # -----------------------------------------------------------------------------
 # alias rm='rm -I' # prompt if deleting more than 3 files at a time
@@ -24,10 +29,10 @@ alias sudosu="sudo -Es"
 # Vim
 # -----------------------------------------------------------------------------
 alias vi='vim'
-alias vim.sec="vim -x -u $HOME/.vim/vimrc_sec"
+alias vim.sec='vim -x -u "$HOME/.vim/vimrc_sec"'
 alias vim.min="vim --cmd 'let load_plugins = 0'"
 alias vim.max="vim --cmd 'let load_plugins = 1'"
-alias v="vim -u $HOME/.vim/vimrc_v"
+alias v='vim -u "$HOME/.vim/vimrc_v"'
 
 # Find
 # -----------------------------------------------------------------------------
@@ -46,7 +51,11 @@ alias y='yazi'
 
 # Enable color support of ls and also add handy aliases
 if command -v dircolors >/dev/null 2>&1; then
-    test -r ~/.dircolors && eval "$(dircolors -b ~/.dircolors)" || eval "$(dircolors -b)"
+    if [[ -r ~/.dircolors ]]; then
+        eval "$(dircolors -b ~/.dircolors)"
+    else
+        eval "$(dircolors -b)"
+    fi
     alias ls='ls --color=auto'
     alias dir='dir --color=auto'
     alias vdir='vdir --color=auto'

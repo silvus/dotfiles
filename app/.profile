@@ -77,6 +77,7 @@ fi
 # -----------------------------------------------------------------------------
 _path_prepend "$HOME/.nix-profile/bin"
 _path_prepend "$CARGO_HOME/bin"
+_path_prepend "$XDG_CONFIG_HOME/composer/vendor/bin"
 _path_prepend "$HOME/bin"
 _path_prepend "$SILVUSDOTFILES/bin"
 _path_prepend "$SILVUSPROJECT/bin"
