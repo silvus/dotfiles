@@ -1,7 +1,7 @@
 # https://blog.gitbutler.com/how-git-core-devs-configure-git/
 
 [core]
-	editor = vim
+	editor = hx
 	# Make sure that CRLF is replaced with LF
 	autocrlf = input
 	eol = lf
