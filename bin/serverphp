@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 
-# Start a PHP server from the current directory, on localhost only
+# Start a PHP server from the current directory, reachable from the LAN
 # First argument can be the port
 port="${1:-5000}"
 
 sleep 1 && nohup xdg-open "http://localhost:${port}/" >/dev/null 2>&1 &
 
-exec php -S "127.0.0.1:${port}"
+exec php -S "0.0.0.0:${port}"
