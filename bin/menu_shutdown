@@ -15,17 +15,8 @@ case "$action" in
 		systemctl suspend
 		;;
 	"⏼ Logout")
-		session=$(loginctl list-sessions --no-legend | grep "$(whoami)" | awk '{print $1}' | head -n 1)
-		if [ -n "$session" ]; then
-			loginctl terminate-session "$session"
-		else
-			# Fallback methods
-			if [ "$XDG_SESSION_TYPE" = "wayland" ]; then
-				loginctl terminate-session "$XDG_SESSION_ID"
-			else
-				pkill -KILL -u "$(whoami)"
-			fi
-		fi
+		# "auto": logind picks the caller's session, or the user's graphical one
+		loginctl terminate-session "${XDG_SESSION_ID:-auto}"
 		;;
 	*)
 		# Handle cancellation or invalid input
