@@ -188,4 +188,15 @@
     enable = true;
     guiAddress = "0.0.0.0:5001";
   };
+
+  # GNOME settings
+  dconf.settings = {
+    # Keyboard repeat: start after 200 ms, then every 28 ms
+    "org/gnome/desktop/peripherals/keyboard" = {
+      delay = lib.hm.gvariant.mkUint32 200;
+      repeat-interval = lib.hm.gvariant.mkUint32 28;
+    };
+    # Disable the bell (GNOME equivalent of xset b off)
+    "org/gnome/desktop/wm/preferences".audible-bell = false;
+  };
 }

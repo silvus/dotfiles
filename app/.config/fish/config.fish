@@ -82,20 +82,6 @@ functions -e l
 alias nvim-lazyvim='NVIM_APPNAME=lazyvim nvim'
 alias lnvim='NVIM_APPNAME=lazyvim nvim'
 
-# Xset
-# -----------------------------------------------------------------------------
-# Set keyboard repeat delay and rate
-if type -q xset
-    # If X is running
-    if xset q &>/dev/null
-        # Default: xset r rate 660 25
-        xset r rate 200 30
-
-        # Disable beeps
-        xset b off
-    end
-end
-
 # FZF from Nix https://nixos.wiki/wiki/Fzf
 # -----------------------------------------------------------------------------
 function fish_user_key_bindings
