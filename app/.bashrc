@@ -10,6 +10,9 @@ esac
 
 # append to the history file, don't overwrite it
 shopt -s histappend
+HISTSIZE=65536 # Lines in memory
+HISTFILESIZE=65536 # Lines on disk
+HISTCONTROL=ignoreboth # Don't put duplicate lines or lines starting with space in the history.
 
 # check the window size after each command and, if necessary,
 # update the values of LINES and COLUMNS.

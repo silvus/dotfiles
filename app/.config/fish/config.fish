@@ -1,7 +1,20 @@
 # Init
 # -----------------------------------------------------------------------------
-# Source .profile with the help of Foreign Environment Plugin https://github.com/oh-my-fish/plugin-foreign-env
-fenv source ~/.profile
+# Import ~/.profile (POSIX sh) in every interactive shell, so a new terminal or tmux pane picks up its changes.
+# Scripts reuse the inherited environment.
+# Adapted from https://github.com/oh-my-fish/plugin-foreign-env
+if status is-interactive; or not set -q SILVUSDOTFILES
+    bash -c 'source ~/.profile && env -0 >&31' 31>| while read -l -z env_var
+        set -l kv (string split -m 1 = -- $env_var); or continue
+        # Skip read-only and bash internal variables
+        contains -- $kv[1] _ SHLVL PWD; and continue
+        string match -q 'BASH_*' -- $kv[1]; and continue
+        # Import new, changed or not exported variables
+        if not set -q $kv[1]; or test "$$kv[1]" != "$kv[2]"; or not set -qx $kv[1]
+            set -gx $kv
+        end
+    end
+end
 
 # Stop changing clipboard content on kill
 # https://github.com/fish-shell/fish-shell/issues/772
@@ -93,6 +106,9 @@ function fish_user_key_bindings
     if command -s fzf-share >/dev/null
         source (fzf-share)/key-bindings.fish
     end
+
+    # fzf key bindings unavailable (no fzf-share): keep fish defaults
+    functions -q fzf_key_bindings; or return
 
     fzf_key_bindings
 
