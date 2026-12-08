@@ -45,21 +45,20 @@ export RUSTUP_HOME="$XDG_DATA_HOME/rustup"
 
 # Locales
 # -----------------------------------------------------------------------------
-export LANGUAGE=en
-export LANG=en_US.UTF-8
-
-if _has locale && locale -a 2>/dev/null | grep -qi '^fr_FR'; then
-	export LC_NUMERIC=fr_FR.UTF-8
-	export LC_TIME=fr_FR.UTF-8
-	export LC_MONETARY=fr_FR.UTF-8
-	export LC_PAPER=fr_FR.UTF-8
-	export LC_NAME=fr_FR.UTF-8
-	export LC_ADDRESS=fr_FR.UTF-8
-	export LC_TELEPHONE=fr_FR.UTF-8
-	export LC_MEASUREMENT=fr_FR.UTF-8
-	export LC_IDENTIFICATION=fr_FR.UTF-8
-	export PAPERSIZE=a4
+# Shared with the systemd user session: app/.config/environment.d/locale.conf
+# fr_FR values are skipped when that locale isn't installed (servers, containers)
+_locale_conf="$SILVUSDOTFILES/app/.config/environment.d/locale.conf"
+if [ -r "$_locale_conf" ]; then
+	_has_fr=0
+	_has locale && locale -a 2>/dev/null | grep -qi '^fr_FR' && _has_fr=1
+	while IFS='=' read -r _key _value || [ -n "$_key" ]; do
+		case "$_key" in '' | \#*) continue ;; esac
+		case "$_value" in fr_FR*) [ "$_has_fr" = 1 ] || continue ;; esac
+		export "$_key=$_value"
+	done <"$_locale_conf"
+	unset _has_fr _key _value
 fi
+unset _locale_conf
 
 
 # Nix (non-NixOS) and Home Manager
