@@ -163,8 +163,6 @@ bindsym $mod+Shift+e exec "i3-nagbar -t warning -m 'You pressed the exit shortcu
 bindsym $mod+Shift+l exec "i3lock --color 00141a"
 # shutdown or restart
 bindsym $mod+Shift+s exec "~/.dotfiles/bin/menu_shutdown"
-# manage VPN
-bindsym $mod+Shift+v exec "~/.dotfiles/bin/dmenu_vpn"
 # screenshot
 bindsym --release Print exec "~/.dotfiles/bin/screenshot"
 
