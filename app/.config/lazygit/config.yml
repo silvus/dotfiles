@@ -8,3 +8,5 @@ update:
   # One of: 'prompt' (default) | 'background' | 'never'
   method: never
 
+# Return to Lazygit right after a subprocess instead of waiting for "Press enter to return to lazygit"
+promptToReturnFromSubprocess: false
