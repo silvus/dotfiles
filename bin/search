@@ -11,6 +11,6 @@ elif [[ -x "$(command -v ack-grep 2>/dev/null)" ]]; then
 elif [[ -x "$(command -v ack 2>/dev/null)" ]]; then
 	ack "$1" .
 else
-	grep -rnI --exclude-dir=dir --color=always "$1" .
+	grep -rnI --exclude-dir=.git --color=always "$1" .
 fi
 
