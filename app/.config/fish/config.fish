@@ -16,10 +16,6 @@ if status is-interactive; or not set -q SILVUSDOTFILES
     end
 end
 
-# Stop changing clipboard content on kill
-# https://github.com/fish-shell/fish-shell/issues/772
-set --global -x FISH_CLIPBOARD_CMD cat
-
 # Fish style # https://fishshell.com/docs/current/index.html#variables-color
 # -----------------------------------------------------------------------------
 # fish_color_normal, the default color
