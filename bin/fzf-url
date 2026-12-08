@@ -2,22 +2,22 @@
 
 set -e -o pipefail
 
-# Env variables not setted ?
-HOME="/home/$(whoami)"
-
+# PATH first, then the nix profiles in case tmux's server PATH lacks them
 function resolve_fzf() {
-	if [ -x "$HOME/.fzf/bin/fzf" ]; then
-		echo "$HOME/.fzf/bin/fzf"
-	elif [ -x "/run/current-system/sw/bin/fzf" ]; then
-		echo "/run/current-system/sw/bin/fzf"
-	else
-		echo "fzf not found" 1>&2
-		exit 1
-	fi
+	local candidate
+	for candidate in "$(command -v fzf)" "$HOME/.nix-profile/bin/fzf" "/run/current-system/sw/bin/fzf"; do
+		if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+			echo "$candidate"
+			return
+		fi
+	done
+	echo "fzf not found in PATH, ~/.nix-profile/bin or /run/current-system/sw/bin" 1>&2
+	exit 1
 }
 
 function fzf-url () {
-	local content="$(tmux capture-pane -J -p)"
+	local content
+	content="$(tmux capture-pane -J -p)"
 
 	mapfile -t urls < <(echo "$content" | grep -oE '(https?|ftp|file):/?//[-A-Za-z0-9+&@#/%?=~_|!:,.;]*[-A-Za-z0-9+&@#/%=~_|]')
 	mapfile -t wwws < <(echo "$content" | grep -oE '(http?s://)?www\.[a-zA-Z](-?[a-zA-Z0-9])+\.[a-zA-Z]{2,}(/\S+)*' | grep -vE '^https?://' | sed 's/^/http:\/\//')
@@ -36,8 +36,9 @@ function fzf-url () {
 	local fzf_path
 	fzf_path="$(resolve_fzf)"
 
-	local chosen="$(printf '%s\n' "$items" |
-		"$fzf_path" --tmux -d 35% -m -0 --no-preview --no-border |
+	local chosen
+	chosen="$(printf '%s\n' "$items" |
+		"$fzf_path" --tmux=bottom,35% -m -0 --no-preview --no-border |
 		awk '{print $2}'
 	)"
 

@@ -59,9 +59,6 @@ function fzf-ssh () {
 	fi
 }
 
-# Ensure HOME is set predictably
-HOME="/home/$(whoami)"
-
 # Defaults
 SSH_PATH="$(command -v ssh)"
 SSH_LABEL="SSH"
