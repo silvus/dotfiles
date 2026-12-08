@@ -90,9 +90,9 @@ _is_writable() {
 # Set directory length
 _prompt_pwd_length() {
 	# If small terminal : last directory only
-	if [[ $(tput cols) -lt 100 ]]; then
+	if [[ $COLUMNS -lt 100 ]]; then
 		PROMPT_DIRTRIM=1
-	elif [[ $(tput cols) -lt 130 ]]; then
+	elif [[ $COLUMNS -lt 130 ]]; then
 		PROMPT_DIRTRIM=2
 	else
 		# Full path
