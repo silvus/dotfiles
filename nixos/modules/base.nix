@@ -75,6 +75,26 @@
   #   earlySetup = true; # Apply it in initrd too
   # };
 
+  # Console colour palette (Tango like), same as the dotfiles' TTY printf block
+  console.colors = [
+    "1a1a1a" # black
+    "cc0000" # red
+    "4e9a06" # green
+    "c4a000" # yellow
+    "3465a4" # blue
+    "75507b" # magenta
+    "06989a" # cyan
+    "d3d7cf" # white
+    "555753" # bright black
+    "ef2929" # bright red
+    "8ae234" # bright green
+    "fce94f" # bright yellow
+    "729fcf" # bright blue
+    "ad7fa8" # bright magenta
+    "34e2e2" # bright cyan
+    "eeeeec" # bright white
+  ];
+
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
 

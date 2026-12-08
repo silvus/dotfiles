@@ -20,7 +20,8 @@
 # "#34e2e2",  /* 14: bright cyan    */
 # "#eeeeec",  /* 15: bright white   */
 
-if [ "$TERM" = "linux" ]; then
+# NixOS sets it at boot with console.colors (nixos/modules/base.nix)
+if [ "$TERM" = "linux" ] && [ ! -e /etc/NIXOS ]; then
     printf '\033]P01a1a1a'  # black
     printf '\033]P1cc0000'  # red
     printf '\033]P24e9a06'  # green
