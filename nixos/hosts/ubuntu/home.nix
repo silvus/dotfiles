@@ -183,15 +183,7 @@
     };
   };
 
-  # Load flake dev shells on cd (direnv.toml comes from the dotfiles,
-  # the fish hook is in config.fish)
-  # programs.direnv = {
-  #   enable = true;
-  #   nix-direnv.enable = true;
-  # };
-
   # Syncthing as a user service (same GUI address as syncthing.nix)
-  # TODO: hum?
   services.syncthing = {
     enable = true;
     guiAddress = "0.0.0.0:5001";
