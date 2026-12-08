@@ -17,6 +17,10 @@ get_wayland_resolution_sway() {
   swaymsg -t get_outputs | jq -r '.[] | select(.active) | "\(.current_mode.width)x\(.current_mode.height)"'
 }
 
+get_wayland_resolution_niri() {
+  niri msg --json outputs | jq -r '.[] | select(.current_mode != null) | .modes[.current_mode] | "\(.width)x\(.height)"'
+}
+
 get_wayland_resolution_wlr() {
   wlr-randr | awk '
         /^[^ ]/ { enabled = 0 }
@@ -35,14 +39,19 @@ get_wayland_resolution_wayland_info() {
 if [[ "$session_type" == "x11" ]]; then
   get_x11_resolution
 elif [[ "$session_type" == "wayland" ]]; then
-  if command -v swaymsg >/dev/null 2>&1; then
+  if [[ -n "${SWAYSOCK:-}" ]] && command -v swaymsg >/dev/null 2>&1; then
     get_wayland_resolution_sway
-  elif command -v wlr-randr >/dev/null 2>&1; then
+  elif [[ -n "${NIRI_SOCKET:-}" ]] && command -v niri >/dev/null 2>&1; then
+    get_wayland_resolution_niri
+  elif command -v wlr-randr >/dev/null 2>&1 && wlr-randr >/dev/null 2>&1; then
     get_wayland_resolution_wlr
+  elif [[ -n "${DISPLAY:-}" ]] && command -v xrandr >/dev/null 2>&1; then
+    # GNOME (Mutter) has no wlr protocol: XWayland mirrors the monitors' modes
+    get_x11_resolution
   elif command -v wayland-info >/dev/null 2>&1; then
     get_wayland_resolution_wayland_info
   else
-    echo "Error: No supported Wayland tool found (install swaymsg, wlr-randr, or wayland-info)" >&2
+    echo "Error: No supported Wayland tool found (swaymsg, niri, wlr-randr, xrandr or wayland-info)" >&2
     exit 1
   fi
 else
