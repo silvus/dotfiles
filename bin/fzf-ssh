@@ -2,13 +2,14 @@
 
 set -e -o pipefail
 
+# print_usage <exit code>
 function print_usage() {
 	echo "Usage: $0 [-m]" 1>&2
 	echo
 	echo "Read SSH hosts from ~/.ssh/config"
 	echo "Pick one with FZF and ssh to it on a new Tmux window"
 	echo "if flag -m is used, used mosh instead of ssh"
-	exit 0
+	exit "$1"
 }
 
 function resolve_fzf() {
@@ -68,7 +69,7 @@ REMOTE_SCRIPT=""
 while getopts "hm" opt; do
 	case "$opt" in
 		h)
-			print_usage
+			print_usage 0
 			;;
 		m)
 			SSH_PATH="$(command -v mosh)"
@@ -78,7 +79,7 @@ while getopts "hm" opt; do
 			REMOTE_SCRIPT='for f in "$HOME/.dotfiles/bin/tmuxdev" /home/silvus/.dotfiles/bin/tmuxdev; do [ -x "$f" ] && exec "$f"; done; exec "${SHELL:-sh}" -l'
 			;;
 		*)
-			print_usage
+			print_usage 1
 			;;
 	esac
 done
