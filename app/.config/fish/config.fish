@@ -82,29 +82,25 @@ functions -e l
 alias nvim-lazyvim='NVIM_APPNAME=lazyvim nvim'
 alias lnvim='NVIM_APPNAME=lazyvim nvim'
 
-# FZF from Nix https://nixos.wiki/wiki/Fzf
+# FZF key bindings
 # -----------------------------------------------------------------------------
 function fish_user_key_bindings
-    if command -s fzf-share >/dev/null
-        source (fzf-share)/key-bindings.fish
-    end
+    # No fzf: keep fish defaults
+    type -q fzf; or return
 
-    # fzf key bindings unavailable (no fzf-share): keep fish defaults
-    functions -q fzf_key_bindings; or return
-
-    fzf_key_bindings
+    fzf --fish | source
 
     # Fzf search current dir in EDITOR with CTRL+E
-    bind \ce fzf-editor-open
+    bind ctrl-e fzf-editor-open
 
     # Fzf trigger file with CTRL+P
-    bind \cp fzf-file-widget
+    bind ctrl-p fzf-file-widget
 
     # Fzf trigger history with CTRL+H
-    bind \ch fzf-history-widget
+    bind ctrl-h fzf-history-widget
 
     # Fzf search doc in EDITOR with CTRL+D
-    # bind \co 'fzf-editor-open /data/doc'
+    # bind ctrl-o 'fzf-editor-open /data/doc'
 
 end
 
@@ -122,7 +118,7 @@ end
 # Bindings
 # -----------------------------------------------------------------------------
 # Open TODO.md with CTRL+t
-# bind \ct 'tmuxdev -p "/data/doc/01_todo.md"'
+# bind ctrl-t 'tmuxdev -p "/data/doc/01_todo.md"'
 
 # TTY colour scheme (Tango like)
 # -----------------------------------------------------------------------------
@@ -146,7 +142,8 @@ end
 # "#34e2e2",  /* 14: bright cyan    */
 # "#eeeeec",  /* 15: bright white   */
 
-if test "$TERM" = linux
+# NixOS sets it at boot with console.colors (nixos/modules/base.nix)
+if test "$TERM" = linux; and not test -e /etc/NIXOS
     printf '\033]P01a1a1a' # black
     printf '\033]P1cc0000' # red
     printf '\033]P24e9a06' # green
