@@ -130,7 +130,6 @@ bindsym Mod4+e exec --no-startup-id fuzzel
 # https://github.com/Alexays/Waybar/issues/185#issuecomment-570340138
 # exec GTK_THEME=Adapta waybar
 # notification on workspace change
-# { command = "${config.home.homeDirectory}/.dotfiles/bin/sway-notify-workspace"; }
 
 for_window [app_id="com.scratchpad.dropterm"] move to workspace 0
 for_window [app_id="firefox"] move to workspace 1

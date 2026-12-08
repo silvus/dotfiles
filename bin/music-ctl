@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+
+# Control the running player from the media keys
+#
+# music-ctl <play|stop|next|previous|forward|rewind>
+#
+# Tries in order:
+# - mpv, through its IPC socket (input-ipc-server in mpv.conf)
+# - mot / mocp, through the music script
+# - any MPRIS player, through playerctl
+
+set -u
+
+MPV_SOCKET="/tmp/mpv-socket"
+MUSIC="$(dirname "$(readlink -f "$0")")/music"
+
+usage() {
+	echo "Usage: $(basename "$0") <play|stop|next|previous|forward|rewind>" >&2
+	exit 1
+}
+
+[[ $# -eq 1 ]] || usage
+
+# <mpv command> <mot/mocp option> <playerctl arguments...>
+case "$1" in
+	play)     mpv_cmd="cycle pause";   music_opt="--toggle-pause"; player=(play-pause) ;;
+	stop)     mpv_cmd="stop";          music_opt="--stop";         player=(stop) ;;
+	next)     mpv_cmd="playlist-next"; music_opt="--next";         player=(next) ;;
+	previous) mpv_cmd="playlist-prev"; music_opt="--previous";     player=(previous) ;;
+	forward)  mpv_cmd="seek 10";       music_opt="--seek=10";      player=(position 10+) ;;
+	rewind)   mpv_cmd="seek -10";      music_opt="--seek=-10";     player=(position 10-) ;;
+	*)        usage ;;
+esac
+
+# mpv: only if its socket answers (a stale socket or an mpv without IPC falls through)
+if [[ -S "$MPV_SOCKET" ]] && echo "$mpv_cmd" | socat - "UNIX-CONNECT:$MPV_SOCKET" >/dev/null 2>&1; then
+	exit 0
+fi
+
+# mot uses --pause to toggle, mocp --toggle-pause
+if pgrep -x mot >/dev/null 2>&1; then
+	[[ "$1" == play ]] && music_opt="--pause"
+	exec "$MUSIC" "$music_opt"
+fi
+
+if pgrep -x mocp >/dev/null 2>&1; then
+	exec "$MUSIC" "$music_opt"
+fi
+
+exec playerctl "${player[@]}"

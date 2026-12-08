@@ -437,36 +437,36 @@ keys.global = awful.util.table.join(
 
 	-- Media Keys
 	awful.key({}, "XF86AudioPlay", function()
-		awful.spawn(config.home .. "/.dotfiles/bin/musicplay", false)
+		awful.spawn(config.home .. "/.dotfiles/bin/music-ctl play", false)
 	end, { description = "audio toggle play/pause", group = "audio" }),
 	awful.key({}, "XF86AudioStop", function()
-		awful.spawn(config.home .. "/.dotfiles/bin/musicstop", false)
+		awful.spawn(config.home .. "/.dotfiles/bin/music-ctl stop", false)
 	end, { description = "music stop", group = "audio" }),
 	awful.key({}, "XF86AudioNext", function()
-		awful.spawn(config.home .. "/.dotfiles/bin/musicnext", false)
+		awful.spawn(config.home .. "/.dotfiles/bin/music-ctl next", false)
 	end, { description = "music next", group = "audio" }),
 	awful.key({}, "XF86AudioPrev", function()
-		awful.spawn(config.home .. "/.dotfiles/bin/musicprevious", false)
+		awful.spawn(config.home .. "/.dotfiles/bin/music-ctl previous", false)
 	end, { description = "music previous", group = "audio" }),
 	awful.key({}, "XF86AudioRewind", function()
-		awful.spawn(config.home .. "/.dotfiles/bin/musicrewind", false)
-	end, { description = "music previous", group = "audio" }),
+		awful.spawn(config.home .. "/.dotfiles/bin/music-ctl rewind", false)
+	end, { description = "music rewind", group = "audio" }),
 	awful.key({}, "XF86AudioForward", function()
-		awful.spawn(config.home .. "/.dotfiles/bin/musicforward", false)
-	end, { description = "music previous", group = "audio" }),
+		awful.spawn(config.home .. "/.dotfiles/bin/music-ctl forward", false)
+	end, { description = "music forward", group = "audio" }),
 
 	-- Simulate Media Keys
 	awful.key({}, "Pause", function()
-		awful.spawn(config.home .. "/.dotfiles/bin/musicplay", false)
+		awful.spawn(config.home .. "/.dotfiles/bin/music-ctl play", false)
 	end, { description = "audio toggle play/pause", group = "audio" }),
 	awful.key({ modkey }, "p", function()
-		awful.spawn(config.home .. "/.dotfiles/bin/musicplay", false)
+		awful.spawn(config.home .. "/.dotfiles/bin/music-ctl play", false)
 	end, { description = "audio toggle play/pause", group = "audio" }),
 	awful.key({ modkey }, "Home", function()
-		awful.spawn(config.home .. "/.dotfiles/bin/musicnext", false)
+		awful.spawn(config.home .. "/.dotfiles/bin/music-ctl next", false)
 	end, { description = "music next", group = "audio" }),
 	awful.key({ modkey }, "Insert", function()
-		awful.spawn(config.home .. "/.dotfiles/bin/musicprevious", false)
+		awful.spawn(config.home .. "/.dotfiles/bin/music-ctl previous", false)
 	end, { description = "music previous", group = "audio" }),
 
 	-- Notifications toogle
