@@ -17,8 +17,10 @@ _path_prepend() {
 
 # Custom paths (can be overridden in $SILVUSDOTFILES_CUSTOM/env.sh)
 # -----------------------------------------------------------------------------
-# Resolve the ~/.profile symlink (-> <dotfiles>/app/.profile)
-export SILVUSDOTFILES="$(dirname "$(dirname "$(readlink -f "$HOME/.profile")")")"
+# Resolve the ~/.profile symlink (-> <dotfiles>/app/.profile), ~/.dotfiles if it's a copy
+SILVUSDOTFILES="$(dirname "$(dirname "$(readlink -f "$HOME/.profile")")")"
+[ -f "$SILVUSDOTFILES/app/.profile" ] || SILVUSDOTFILES="$HOME/.dotfiles"
+export SILVUSDOTFILES
 export SILVUSDOTFILES_CUSTOM="$SILVUSDOTFILES/custom"
 # Projects root folder
 export SILVUSPROJECT="/data/dev"
@@ -57,6 +59,9 @@ if [ -r "$_locale_conf" ]; then
 		export "$_key=$_value"
 	done <"$_locale_conf"
 	unset _has_fr _key _value
+else
+	export LANGUAGE=en
+	export LANG=en_US.UTF-8
 fi
 unset _locale_conf
 
