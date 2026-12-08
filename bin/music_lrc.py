@@ -1,5 +1,10 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["requests", "mutagen"]
+# ///
 
+# Download synced lyrics (.lrc) from lrclib.net for every mp3 in a directory
 # Else go for https://www.lyricsify.com
 
 import os
@@ -18,7 +23,7 @@ def get_metadata(mp3_path):
 
 def fetch_lrc(artist, title):
     try:
-        res = requests.get(f"https://lrclib.net/api/search", params={'artist_name': artist, 'track_name': title}, timeout=10)
+        res = requests.get("https://lrclib.net/api/search", params={'artist_name': artist, 'track_name': title}, timeout=10)
         res.raise_for_status()
         data = res.json()
         if not data:

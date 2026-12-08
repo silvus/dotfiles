@@ -185,6 +185,7 @@
 
     # Scripts
     python3
+    uv # Runs scripts with inline dependencies (PEP 723)
 
     # Security
     gnupg

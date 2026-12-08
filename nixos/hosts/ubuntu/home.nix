@@ -102,6 +102,7 @@
     # Python
     ty
     ruff
+    uv # Runs scripts with inline dependencies (PEP 723)
     # Nix
     nil
     nixd
