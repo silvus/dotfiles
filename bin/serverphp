@@ -1,13 +1,9 @@
 #!/usr/bin/env bash
 
-# Start an HTTP server from a directory
+# Start a PHP server from the current directory, on localhost only
 # First argument can be the port
-function server() {
-    local port="${1:-5000}"
+port="${1:-5000}"
 
-	sleep 1 && nohup xdg-open "http://localhost:${port}/" >/dev/null 2>&1 &
+sleep 1 && nohup xdg-open "http://localhost:${port}/" >/dev/null 2>&1 &
 
-	php -S 0.0.0.0:"$port"
-}
-
-server "$@"
+exec php -S "127.0.0.1:${port}"

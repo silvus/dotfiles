@@ -1,13 +1,9 @@
 #!/usr/bin/env bash
 
-# Start an HTTP server from a directory
+# Start an HTTP server from the current directory, on localhost only
 # First argument can be the port
-function server() {
-    local port="${1:-5000}"
+port="${1:-5000}"
 
-	sleep 1 && nohup xdg-open "http://localhost:${port}/" >/dev/null 2>&1 &
+sleep 1 && nohup xdg-open "http://localhost:${port}/" >/dev/null 2>&1 &
 
-	python3 -m http.server "$port"
-}
-
-server "$@"
+exec python3 -m http.server --bind 127.0.0.1 "$port"
