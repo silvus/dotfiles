@@ -107,7 +107,8 @@
       ];
       warn-dirty = false;
       auto-optimise-store = true;
-      # trusted-users = [ "root" "@wheel" ];
+      # Can be remote installed with sudo (group)
+      trusted-users = [ "root" "@wheel" ];
       # 500 MiB
       download-buffer-size = 524288000;
       # Keep build deps of live derivations (no re-download after GC)
