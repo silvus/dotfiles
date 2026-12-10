@@ -40,6 +40,8 @@ DEBUG = False
 # Config
 CONTAINER = "debius"
 IMAGE = "images:debian/13"
+# Share of the host's RAM (Incus resolves the percentage against host memory)
+MEMORY_LIMIT = "50%"
 # Same user, uid and home as the host user running this script, so shifted
 # mounts map to it and host paths (~/.dotfiles, projects) are valid inside
 _HOST_USER = pwd.getpwuid(os.getuid())
@@ -448,7 +450,7 @@ def launch_and_provision():
             "-c",
             "boot.autostart=false",
             "-c",
-            "limits.memory=6GiB",
+            f"limits.memory={MEMORY_LIMIT}",
             # Nix sandbox: needs to mount /proc in its own namespaces
             "-c",
             "security.nesting=true",
@@ -508,6 +510,8 @@ def update_container():
     Rebuild the environment from the dotfiles flake and upgrade Debian.
     """
     require_container()
+    # Applied live to a running container; also migrates older ones
+    run(["incus", "config", "set", CONTAINER, f"limits.memory={MEMORY_LIMIT}"])
     if instance_state() == "Stopped":
         start_container()
     else:
