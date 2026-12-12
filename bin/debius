@@ -7,12 +7,17 @@ Minimal take on claudius: mount a project into the debius Incus *container*
 The agent environment (claude...) is built on the host from the dotfiles flake
 (packages.x86_64-linux.debius) and copied into the container's Nix store, so
 its versions match claudius. When the project has a flake with a dev shell,
-the agent runs inside `nix develop`, with the project's own tool versions.
+the agent runs inside `nix develop`, with the project's own tool versions: the
+dev env is built on the host (or reused from the project's nix-direnv .direnv)
+and only its closure is copied, the container never evaluates the flake.
 If the host has the Cloudflare Gateway CA installed, debius imports it into
 Debian's trust store without changing the container's network.
 """
 
 import argparse
+import contextlib
+import fcntl
+import hashlib
 import json
 import logging
 import os
@@ -53,7 +58,11 @@ ENV_FLAKE = f"path:{DOTFILES_PATH}#debius"
 DEFAULT_AGENT = "claude"
 # Per-project `nix develop` profiles (GC roots), dropped after DEVSHELL_KEEP_DAYS unused
 DEVSHELL_DIR = f"{RUN_HOME}/.local/state/nix/profiles"
-DEVSHELL_KEEP_DAYS = 14
+DEVSHELL_KEEP_DAYS = 30
+# Host side dev env profiles (GC roots), when the project has no up to date .direnv
+HOST_DEVSHELL_DIR = os.path.join(
+    os.environ.get("XDG_CACHE_HOME") or os.path.join(RUN_HOME, ".cache"), "debius"
+)
 BOOT_TIMEOUT_S = 60
 BOOT_POLL_INTERVAL_S = 2
 PATH_TIMEOUT_S = 20
@@ -64,6 +73,20 @@ GATEWAY_CA = "/usr/local/share/ca-certificates/Cloudflare_CA_2029.crt"
 # Only instance-local devices show up in `incus config device list`.
 # root and eth0 come from the profile.
 DEVICES_KEEP = ["dotfiles"]
+
+# Run as root inside the container by run_gc (not installed: always uses
+# the current DEVSHELL_KEEP_DAYS)
+GC_SCRIPT = f"""
+# Drop dev shells of projects unused for a while, old generations, then unrooted paths
+find {DEVSHELL_DIR} -maxdepth 1 -name 'devshell-*' -mtime +{DEVSHELL_KEEP_DAYS} -delete 2>/dev/null
+# Left by older debius versions (installed GC script with its own expiry, use stamps)
+rm -f /usr/local/sbin/debius-gc {DEVSHELL_DIR}/devshell-*.stamp
+for p in {DEVSHELL_DIR}/devshell-*; do
+    case "$p" in *-link) continue ;; esac
+    [ -L "$p" ] && nix-env -p "$p" --delete-generations old >/dev/null
+done
+nix-store --gc
+"""
 
 # Run as root inside the container on creation. Idempotent.
 PROVISION_SCRIPT = f"""
@@ -108,19 +131,6 @@ cat > /etc/profile.d/debius.sh <<'PROFILE'
 export PATH="$HOME/.nix-profile/bin:$PATH"
 export LANG=C.UTF-8
 PROFILE
-
-cat > /usr/local/sbin/debius-gc <<'GC'
-#!/bin/sh
-# Drop dev shells of projects unused for a while, old generations, then unrooted paths
-find {DEVSHELL_DIR} -maxdepth 1 -name 'devshell-*' -mtime +{DEVSHELL_KEEP_DAYS} -delete 2>/dev/null
-for p in {DEVSHELL_DIR}/devshell-*; do
-    case "$p" in *-link) continue ;; esac
-    [ -L "$p" ] && nix-env -p "$p" --delete-generations old >/dev/null
-done
-nix-store --gc
-GC
-chmod 755 /usr/local/sbin/debius-gc
-
 """
 
 
@@ -341,37 +351,6 @@ def import_store_paths(paths, what):
         raise subprocess.CalledProcessError(export.returncode, export.args)
 
 
-def flake_archive_paths(node):
-    """
-    :param node: A node of `nix flake archive --json`: {"path", "inputs"}.
-    :return: Store paths of the node and all its nested inputs.
-    """
-    paths = [node["path"]]
-    for child in node.get("inputs", {}).values():
-        paths.extend(flake_archive_paths(child))
-    return paths
-
-
-def sync_project_inputs(path):
-    """
-    Copy a project flake's inputs into the container, so `nix develop` there
-    doesn't need to fetch them (the container has no SSH key for private
-    inputs). Not fatal: public inputs can still be fetched by the container.
-    """
-    archive = subprocess.run(
-        [*NIX, "flake", "archive", "--json", path],
-        stdout=subprocess.PIPE,
-        text=True,
-    )
-    if archive.returncode != 0:
-        log.warning("Could not archive the flake inputs of %s on the host", path)
-        return
-    paths = flake_archive_paths(json.loads(archive.stdout))
-    # The project itself is mounted, no need to copy it
-    paths = paths[1:]
-    import_store_paths(paths, "flake inputs")
-
-
 def sync_env():
     """
     Build the debius environment on the host, copy its closure into the
@@ -527,11 +506,12 @@ def update_container():
 
 def run_gc():
     """
-    Clean the container's Nix store (old env generations, copied flake
-    inputs, dev shells unused for DEVSHELL_KEEP_DAYS) and show disk usage.
+    Clean the container's Nix store (old env generations, dev shells
+    unused for DEVSHELL_KEEP_DAYS) and show disk usage.
     """
+    clean_host_dev_envs()
     log.info("Cleaning the Nix store...")
-    exec_root("/usr/local/sbin/debius-gc")
+    exec_root(GC_SCRIPT)
     exec_root("df -h /")
 
 
@@ -578,30 +558,229 @@ def has_dev_shell(path):
         return False
 
 
-def dev_shell_stale(path, profile, stamp):
+def _newer_than_flake(path, link):
     """
-    :return: True if the dev shell profile is missing, or older than the
-        project's flake.nix or flake.lock (stamp: set at its last build).
+    :return: True if the symlink link exists, resolves to an existing store
+        path, and was (re)created after the project's flake.nix and flake.lock.
     """
-    nix_file = shlex.quote(os.path.join(path, "flake.nix"))
-    lock_file = shlex.quote(os.path.join(path, "flake.lock"))
-    result = exec_root(
-        f"[ -e {profile} ] && [ -e {stamp} ] && "
-        f"! [ {nix_file} -nt {stamp} ] && ! [ {lock_file} -nt {stamp} ]",
-        tty=False,
-        check=False,
+    try:
+        if not os.path.exists(os.path.realpath(link)):
+            return False
+        link_mtime = os.lstat(link).st_mtime
+    except OSError:
+        return False
+    for name in ("flake.nix", "flake.lock"):
+        try:
+            if os.stat(os.path.join(path, name)).st_mtime > link_mtime:
+                return False
+        except FileNotFoundError:
+            pass
+    return True
+
+
+# `use flake` of the project's own flake and default dev shell
+_ENVRC_USE_FLAKE = re.compile(r"\s*use\s+flake(\s+(\.|\./|path:\.))?(\s+#.*)?\s*")
+
+
+def _envrc_uses_own_flake(path):
+    """
+    :return: True if the project's .envrc loads its own flake's default dev
+        shell (not a parent flake or another dev shell).
+    """
+    try:
+        with open(os.path.join(path, ".envrc"), encoding="utf-8") as f:
+            return any(_ENVRC_USE_FLAKE.fullmatch(line.rstrip("\n")) for line in f)
+    except OSError:
+        return False
+
+
+def _is_dev_env(store_path):
+    """
+    :return: True if store_path looks like a `nix print-dev-env` saved env.
+    """
+    return (
+        os.path.dirname(store_path) == "/nix/store"
+        and store_path.endswith("-env")
+        and os.path.isfile(store_path)
     )
-    return result.returncode != 0
+
+
+def direnv_dev_env(path):
+    """
+    The dev env already built on the host by nix-direnv (`use flake`), if any.
+    The project folder is writable from the container, so .direnv is not
+    trusted: only a store path built from the project's own flake is used.
+
+    :return: The store path of the newest .direnv/flake-profile* link still
+        up to date with the project's flake, or None.
+    """
+    if not _envrc_uses_own_flake(path):
+        return None
+    direnv = os.path.join(path, ".direnv")
+    try:
+        names = os.listdir(direnv)
+    except OSError:
+        return None
+    links = [
+        os.path.join(direnv, n)
+        for n in names
+        if n.startswith("flake-profile")
+        and not n.endswith(".rc")
+        and not re.search(r"-\d+-link$", n)
+    ]
+    links = [
+        link
+        for link in links
+        if _newer_than_flake(path, link) and _is_dev_env(os.path.realpath(link))
+    ]
+    if not links:
+        return None
+    link = max(links, key=lambda link: os.lstat(link).st_mtime)
+    log.info("Using the host direnv dev shell (%s)", os.path.basename(link))
+    return os.path.realpath(link)
+
+
+def dev_shell_name(path, device_name):
+    """
+    :return: The project's dev shell profile name, unique per project path
+        (projects can share a basename).
+    """
+    digest = hashlib.sha256(path.encode()).hexdigest()[:8]
+    return f"devshell-{device_name}-{digest}"
+
+
+@contextlib.contextmanager
+def _profile_lock(name, blocking=True):
+    """
+    Lock a host dev shell profile against concurrent debius runs (build,
+    touch, removal).
+
+    :param name: Profile name, in HOST_DEVSHELL_DIR.
+    :param blocking: False to not wait: yields False if already locked.
+    :return: Context manager yielding True once locked.
+    """
+    lock_dir = os.path.join(HOST_DEVSHELL_DIR, ".locks")
+    os.makedirs(lock_dir, exist_ok=True)
+    with open(os.path.join(lock_dir, name), "w") as f:
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
+        except BlockingIOError:
+            yield False
+            return
+        yield True
+
+
+def clean_host_dev_envs():
+    """
+    Drop host dev env profiles (and their generation links) unused for
+    DEVSHELL_KEEP_DAYS, so ~/.cache/debius doesn't keep GC roots of old or
+    removed projects. The host's own Nix GC then frees their store paths.
+    """
+    try:
+        names = os.listdir(HOST_DEVSHELL_DIR)
+    except FileNotFoundError:
+        return
+    cutoff = time.time() - DEVSHELL_KEEP_DAYS * 86400
+    # Profile name -> its entries (the profile and its generation links)
+    groups = {}
+    for name in names:
+        if name.startswith("devshell-"):
+            groups.setdefault(re.sub(r"-\d+-link$", "", name), []).append(name)
+    for name, entries in groups.items():
+        with _profile_lock(name, blocking=False) as locked:
+            if not locked:
+                # In use by another debius run
+                continue
+            profile = os.path.join(HOST_DEVSHELL_DIR, name)
+            # Generation link: touched on each use (see host_dev_env)
+            try:
+                gen = os.path.join(HOST_DEVSHELL_DIR, os.readlink(profile))
+                used = os.lstat(gen).st_mtime >= cutoff
+            except OSError:
+                used = False
+            keep = {name, os.path.basename(gen)} if used else set()
+            for entry in entries:
+                if entry in keep:
+                    continue
+                log.info("Removing unused host dev shell %s", entry)
+                try:
+                    os.remove(os.path.join(HOST_DEVSHELL_DIR, entry))
+                except (FileNotFoundError, IsADirectoryError):
+                    pass
+
+
+def host_dev_env(path, name, refresh=False):
+    """
+    Build the project's dev env on the host, where the flake inputs (private
+    ones included) and nixpkgs already are, so the container never evaluates
+    the flake nor needs its sources.
+
+    Uses a host profile (GC root) rebuilt only when the project's flake.nix
+    or flake.lock changes.
+
+    :param name: The project's dev shell profile name, from dev_shell_name().
+    :return: The dev env store path (a `nix develop` saved environment).
+    """
+    clean_host_dev_envs()
+    profile = os.path.join(HOST_DEVSHELL_DIR, name)
+    with _profile_lock(name):
+        if refresh or not _newer_than_flake(path, profile):
+            log.info("Building the project dev shell on the host...")
+            run(
+                [*NIX, "print-dev-env", "--profile", profile, path],
+                stdout=subprocess.DEVNULL,
+            )
+            run(
+                ["nix-env", "-p", profile, "--delete-generations", "old"],
+                stdout=subprocess.DEVNULL,
+            )
+        # Mark as used for clean_host_dev_envs (not the profile itself: its
+        # mtime is compared to the flake's)
+        os.utime(
+            os.path.join(HOST_DEVSHELL_DIR, os.readlink(profile)),
+            follow_symlinks=False,
+        )
+        return os.path.realpath(profile)
+
+
+def sync_dev_env(env, name):
+    """
+    Copy a dev env built on the host into the container and point the
+    project's container profile (GC root) at it, unless it already does.
+
+    :param name: The project's dev shell profile name, from dev_shell_name().
+    :return: The container profile path, shell-quoted.
+    """
+    profile = shlex.quote(f"{DEVSHELL_DIR}/{name}")
+    current = exec_root(
+        f"readlink -f {profile}",
+        tty=False,
+        stdout=subprocess.PIPE,
+        text=True,
+        check=False,
+    ).stdout.strip()
+    if current != env:
+        closure = run(
+            ["nix-store", "--query", "--requisites", env],
+            stdout=subprocess.PIPE,
+            text=True,
+        ).stdout.split()
+        import_store_paths(closure, "the project dev shell")
+        exec_user(
+            f"mkdir -p {DEVSHELL_DIR} && nix-env -p {profile} --set {shlex.quote(env)} "
+            f"&& nix-env -p {profile} --delete-generations old"
+        )
+    return profile
 
 
 def launch_agent(agent, path, device_name, agent_args=(), develop=True, refresh=False):
     """
     Launch the agent CLI inside the container as RUN_USER, in path.
 
-    With a flake dev shell, run it through `nix develop`, saved as a profile
-    (GC root) so the shell's tools survive the GC (debius update or gc) between sessions.
-    The profile is reused as is (no flake evaluation, no inputs copy) until
-    the project's flake.nix or flake.lock changes.
+    With a flake dev shell, run it through `nix develop`. The dev env is built
+    on the host (or taken from the project's .direnv), only its runtime closure
+    is copied into the container, and it's saved there as a profile (GC root)
+    so it survives the GC (debius update or gc) between sessions.
 
     :param agent: Agent binary (e.g. "claude", "codex", or "bash").
     :param path: Project directory (same path in the container).
@@ -613,21 +792,22 @@ def launch_agent(agent, path, device_name, agent_args=(), develop=True, refresh=
     agent_cmd = " ".join([shlex.quote(agent), *(shlex.quote(a) for a in agent_args)])
 
     if develop and has_dev_shell(path):
-        profile = shlex.quote(f"{DEVSHELL_DIR}/devshell-{device_name}")
-        stamp = shlex.quote(f"{DEVSHELL_DIR}/devshell-{device_name}.stamp")
-        if refresh or dev_shell_stale(path, profile, stamp):
-            sync_project_inputs(path)
-            log.info("Building the project dev shell...")
-            exec_user(
-                f"mkdir -p {DEVSHELL_DIR} && "
-                f"nix develop --profile {profile} --command true && touch {stamp}",
-                cwd=path,
-            )
+        name = dev_shell_name(path, device_name)
+        profile = None
+        env = None if refresh else direnv_dev_env(path)
+        if env:
+            try:
+                profile = sync_dev_env(env, name)
+            except subprocess.CalledProcessError:
+                log.warning("Could not use the direnv dev shell, building it instead")
+        if profile is None:
+            env = host_dev_env(path, name, refresh=refresh)
+            profile = sync_dev_env(env, name)
         log.info("Using the project dev shell")
-        # touch (the profile, its current generation and the stamp): keeps the
-        # GC from dropping the shell of a project in use
+        # touch (the profile and its current generation): keeps the GC from
+        # dropping the shell of a project in use
         agent_cmd = (
-            f'touch -h {profile} "{DEVSHELL_DIR}/$(readlink {profile})" {stamp} '
+            f'touch -h {profile} "{DEVSHELL_DIR}/$(readlink {profile})" '
             f"2>/dev/null; exec nix develop {profile} --command {agent_cmd}"
         )
 
@@ -691,8 +871,9 @@ def init_cli_arg():
         "-r",
         "--refresh",
         action="store_true",
-        help="Rebuild the project's dev shell even if its flake.nix and flake.lock "
-        "didn't change (e.g. after editing a file the flake imports)",
+        help="Rebuild the project's dev shell on the host, ignoring .direnv, even if "
+        "its flake.nix and flake.lock didn't change (e.g. after editing a file the "
+        "flake imports)",
         default=False,
     )
     parser.add_argument(
