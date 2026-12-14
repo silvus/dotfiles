@@ -15,5 +15,7 @@ pkgs.buildEnv {
     ripgrep
     fd
     jq
+    # To test TUI from a non-interactive shell
+    tmux
   ];
 }
