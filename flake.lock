@@ -130,11 +130,11 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1797343462,
-        "narHash": "sha256-CnbgSkXU4wRnpkfdlqRnwkamVpGF5SFkoSOm8nObO8U=",
+        "lastModified": 1797344293,
+        "narHash": "sha256-JvVzZTyi7khY7IpSagibdv1oRkSmbkjJfuGR4nKs8SA=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "34215ed4127b8a13451ee457a4fba5100bbd48ea",
+        "rev": "304fe517d8876088966a9a0fb120f967d15c2f26",
         "type": "github"
       },
       "original": {
@@ -151,11 +151,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1797344089,
-        "narHash": "sha256-Uk0grxi1m9RorlhrTRWshEgTWz6V3BfFBo8VlmF++Bo=",
+        "lastModified": 1797345594,
+        "narHash": "sha256-TcZa5wbmk9u05JYRGY5+qHC3Mcs6MrckwsQmF73HjaE=",
         "ref": "refs/heads/main",
-        "rev": "2b0b9ead632530f49e7c873cd3a44e75fb42cc2d",
-        "revCount": 106,
+        "rev": "91471d58ba8d78074e37b76ca1aca2668aa0a1a1",
+        "revCount": 107,
         "type": "git",
         "url": "ssh://silvus@a.silvus.fr/data/git/mdorg"
       },
