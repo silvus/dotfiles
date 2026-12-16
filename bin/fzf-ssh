@@ -4,11 +4,13 @@ set -e -o pipefail
 
 # print_usage <exit code>
 function print_usage() {
-	echo "Usage: $0 [-m]" 1>&2
+	echo "Usage: $0 [-m] [-s]" 1>&2
 	echo
 	echo "Read SSH hosts from ~/.ssh/config"
 	echo "Pick one with FZF and ssh to it on a new Tmux window"
 	echo "if flag -m is used, used mosh instead of ssh"
+	echo "if flag -s is used, split the new window in 2 halves, both attached to the"
+	echo "remote tmux session: window 1 on the left, window 2 on the right"
 	exit "$1"
 }
 
@@ -22,6 +24,28 @@ function resolve_fzf() {
 	else
 		echo "fzf not found in PATH, ~/.fzf/bin or /run/current-system/sw/bin" 1>&2
 		exit 1
+	fi
+}
+
+# remote_script [tmuxdev args]
+# Evaluated on the remote host: remote username may differ from the local one
+# Must not contain single quotes (wrapped in '' for the remote shell)
+function remote_script() {
+	echo 'for f in "$HOME/.dotfiles/bin/tmuxdev" /home/silvus/.dotfiles/bin/tmuxdev; do [ -x "$f" ] && exec "$f" '"$1"'; done; exec "${SHELL:-sh}" -l'
+}
+
+# remote_command <host> <tmuxdev args>
+# Local shell command (as run by tmux) connecting to host and running remote_script
+function remote_command() {
+	local script
+	script="$(remote_script "$2")"
+	if [ "$SSH_LABEL" = "Mosh" ]; then
+		# mosh quotes the command arguments itself
+		printf '%q ' "$SSH_PATH" -- "$1" sh -c "$script"
+	else
+		# ssh joins its arguments into one string for the remote shell: quote it there,
+		# and force a TTY for tmux
+		printf '%q ' "$SSH_PATH" -t -- "$1" "sh -c '$script'"
 	fi
 }
 
@@ -46,7 +70,18 @@ function fzf-ssh () {
 		return 0
 	fi
 
-	if [ -n "$REMOTE_SCRIPT" ]; then
+	if [ -n "$SPLIT" ]; then
+		if [ -z "$TMUX" ]; then
+			echo "-s needs to be run inside tmux" 1>&2
+			exit 1
+		fi
+		# Explicit windows on both sides: whichever pane bootstraps the remote
+		# session first, the other one attaches as a grouped client
+		local left_pane
+		left_pane=$(tmux new-window -P -F '#{pane_id}' -n "$selected_host" "$(remote_command "$selected_host" "-w 1")")
+		tmux split-window -h -t "$left_pane" "$(remote_command "$selected_host" "-w 2")"
+		tmux select-pane -t "$left_pane"
+	elif [ -n "$REMOTE_SCRIPT" ]; then
 		# Single quotes keep $HOME unexpanded until it reaches the remote shell
 		if [ -n "$TMUX" ]; then
 			tmux new-window -n "$selected_host" "$SSH_PATH -- $selected_host sh -c '$REMOTE_SCRIPT'"
@@ -64,9 +99,10 @@ function fzf-ssh () {
 SSH_PATH="$(command -v ssh)"
 SSH_LABEL="SSH"
 REMOTE_SCRIPT=""
+SPLIT=""
 
 # Flags
-while getopts "hm" opt; do
+while getopts "hms" opt; do
 	case "$opt" in
 		h)
 			print_usage 0
@@ -74,9 +110,10 @@ while getopts "hm" opt; do
 		m)
 			SSH_PATH="$(command -v mosh)"
 			SSH_LABEL="Mosh"
-			# Evaluated on the remote host: remote username may differ from the local one
-			# Must not contain single quotes (wrapped in '' for tmux new-window)
-			REMOTE_SCRIPT='for f in "$HOME/.dotfiles/bin/tmuxdev" /home/silvus/.dotfiles/bin/tmuxdev; do [ -x "$f" ] && exec "$f"; done; exec "${SHELL:-sh}" -l'
+			REMOTE_SCRIPT="$(remote_script "")"
+			;;
+		s)
+			SPLIT=1
 			;;
 		*)
 			print_usage 1
