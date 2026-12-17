@@ -1,0 +1,6 @@
+# Espanso global configuration
+# https://espanso.org/docs/configuration/options/
+
+# Wayland: espanso can't detect the layout (qwerty-fr is based on us layout)
+keyboard_layout:
+  layout: us

@@ -190,6 +190,17 @@
     guiAddress = "0.0.0.0:5001";
   };
 
+  # Espanso text expander
+  # One-time setup outside nix, for /dev/input + /dev/uinput access:
+  #   echo 'KERNEL=="uinput", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput"' | sudo tee /etc/udev/rules.d/80-uinput.rules
+  #   sudo usermod -aG input "$USER"   # then log out/in
+  services.espanso = {
+    enable = true;
+    x11Support = false;
+    configs = { };
+    matches = { };
+  };
+
   # GNOME settings
   dconf.settings = {
     # Keyboard repeat: start after 200 ms, then every 28 ms

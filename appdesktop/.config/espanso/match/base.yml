@@ -1,0 +1,12 @@
+# Espanso matches
+# https://espanso.org/docs/matches/basics/
+
+matches:
+  # Current date, ISO format (2026-12-17)
+  - trigger: ":date"
+    replace: "{{today}}"
+    vars:
+      - name: today
+        type: date
+        params:
+          format: "%Y-%m-%d"
