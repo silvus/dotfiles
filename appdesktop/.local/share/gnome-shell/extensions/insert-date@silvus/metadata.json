@@ -1,0 +1,6 @@
+{
+  "uuid": "insert-date@silvus",
+  "name": "Insert date",
+  "description": "Super+D types the current date (YYYY-MM-DD), Super+T the current time (HH:MM).",
+  "shell-version": ["45", "46", "47", "48", "49", "50", "51"]
+}
