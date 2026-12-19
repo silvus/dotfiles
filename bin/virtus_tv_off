@@ -8,12 +8,19 @@ set -o pipefail
 # - Turn off the TV and restore the stacked screens
 #   (autorandr profile from nixos/hosts/virtus/configuration.nix)
 # - Send the sound back to the MX3
+# - Restore the screen sleep
 
 AUTORANDR_PROFILE="stacked"
 
 MX3_CARD="alsa_card.usb-TOPPING_MX3-01"
 MX3_SINK="alsa_output.usb-TOPPING_MX3-01.analog-stereo"
 MX3_PROFILE="output:analog-stereo"
+
+# Sleep: same timers as the session (nixos/modules/desktop_awesome.nix)
+# first so it is restored even if the rest fails
+xset s 2100 2100
+xset +dpms
+xset dpms 2700 2700 2700
 
 # Screens: turn off the TV first, autorandr does it in the same xrandr call
 # as the framebuffer resize, which fails (same as at login in configuration.nix)

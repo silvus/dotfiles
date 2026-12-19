@@ -7,6 +7,7 @@ set -o pipefail
 # Output on the TV:
 # - Turn off the top screen and enable the TV above the ultrawide (not an autorandr profile: it would be auto-detected since the TV stays plugged
 # - Send the sound to the TV through HDMI
+# - Disable the screen sleep (blanking and DPMS)
 # Revert with virtus_tv_off.
 
 TV_OUTPUT="HDMI-1"
@@ -72,4 +73,7 @@ pactl list short sink-inputs | awk '{print $1}' | while read -r input; do
   pactl move-sink-input "$input" "$hdmi_sink" || true
 done
 
-notify-send "TV" "TV on, sound on HDMI"
+# No sleep while on the TV
+xset s off -dpms
+
+notify-send "TV" "TV on, sound on HDMI, no sleep"
