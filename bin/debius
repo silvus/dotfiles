@@ -73,6 +73,15 @@ GATEWAY_CA = "/usr/local/share/ca-certificates/Cloudflare_CA_2029.crt"
 # Only instance-local devices show up in `incus config device list`.
 # root and eth0 come from the profile.
 DEVICES_KEEP = ["dotfiles"]
+# Host PulseAudio socket (PipeWire's pipewire-pulse too), forwarded into the
+# container only for --voice sessions (Claude Code voice mode, recorded by sox).
+# Listened on in the rootfs, not in /run or /tmp (tmpfs mounted by the
+# container's systemd after the proxy starts).
+PULSE_DEVICE = "pulse"
+PULSE_HOST_SOCKET = os.path.join(
+    os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{RUN_UID}", "pulse", "native"
+)
+PULSE_CONTAINER_SOCKET = "/var/lib/debius-pulse.socket"
 
 # Run as root inside the container by run_gc (not installed: always uses
 # the current DEVSHELL_KEEP_DAYS)
@@ -303,6 +312,34 @@ def add_disk_device(device_name, path):
         f"{path} inside {CONTAINER}",
         PATH_TIMEOUT_S,
         PATH_POLL_INTERVAL_S,
+    )
+
+
+def add_pulse_device():
+    """
+    Forward the host PulseAudio socket into the container (proxy device), so
+    sox can record the microphone. The host socket is only connected to on
+    use: no error if there is no sound server yet.
+    """
+    log.info("Forwarding the host sound server into %s...", CONTAINER)
+    run(
+        [
+            "incus",
+            "config",
+            "device",
+            "add",
+            CONTAINER,
+            PULSE_DEVICE,
+            "proxy",
+            "bind=instance",
+            f"connect=unix:{PULSE_HOST_SOCKET}",
+            f"listen=unix:{PULSE_CONTAINER_SOCKET}",
+            f"security.uid={RUN_UID}",
+            f"security.gid={_HOST_USER.pw_gid}",
+            f"uid={RUN_UID}",
+            f"gid={_HOST_USER.pw_gid}",
+            "mode=0600",
+        ]
     )
 
 
@@ -773,7 +810,9 @@ def sync_dev_env(env, name):
     return profile
 
 
-def launch_agent(agent, path, device_name, agent_args=(), develop=True, refresh=False):
+def launch_agent(
+    agent, path, device_name, agent_args=(), develop=True, refresh=False, voice=False
+):
     """
     Launch the agent CLI inside the container as RUN_USER, in path.
 
@@ -788,6 +827,7 @@ def launch_agent(agent, path, device_name, agent_args=(), develop=True, refresh=
     :param agent_args: Extra CLI arguments forwarded to the agent as-is.
     :param develop: False to never use `nix develop`.
     :param refresh: True to rebuild the dev shell even if the flake didn't change.
+    :param voice: True to point sox at the forwarded sound server (voice mode).
     """
     agent_cmd = " ".join([shlex.quote(agent), *(shlex.quote(a) for a in agent_args)])
 
@@ -811,6 +851,12 @@ def launch_agent(agent, path, device_name, agent_args=(), develop=True, refresh=
             f"2>/dev/null; exec nix develop {profile} --command {agent_cmd}"
         )
 
+    if voice:
+        # su - resets the environment: point sox at the forwarded socket
+        agent_cmd = (
+            f"export PULSE_SERVER=unix:{PULSE_CONTAINER_SOCKET} "
+            f"AUDIODRIVER=pulseaudio; {agent_cmd}"
+        )
     exec_user(agent_cmd, cwd=path)
 
 
@@ -877,6 +923,14 @@ def init_cli_arg():
         default=False,
     )
     parser.add_argument(
+        "-V",
+        "--voice",
+        action="store_true",
+        help="Forward the host sound server (microphone, speakers) into the "
+        "container for this session, for Claude Code voice mode (/voice)",
+        default=False,
+    )
+    parser.add_argument(
         "--update",
         "--upgrade",
         dest="update",
@@ -932,15 +986,26 @@ def main():
         if args.cleanup:
             devices = cleanup_devices(devices)
 
+        # Sound only for --voice sessions: drop a device left by another one
+        # (it's shared by the whole container)
+        if args.voice and PULSE_DEVICE not in devices:
+            add_pulse_device()
+        elif not args.voice and PULSE_DEVICE in devices:
+            remove_device(PULSE_DEVICE)
         path, device_name = mount_current_project(devices)
-        launch_agent(
-            args.agent,
-            path,
-            device_name,
-            agent_args=args.agent_args,
-            develop=not args.no_develop,
-            refresh=args.refresh,
-        )
+        try:
+            launch_agent(
+                args.agent,
+                path,
+                device_name,
+                agent_args=args.agent_args,
+                develop=not args.no_develop,
+                refresh=args.refresh,
+                voice=args.voice,
+            )
+        finally:
+            if args.voice and PULSE_DEVICE in instance_devices():
+                remove_device(PULSE_DEVICE)
 
     except Exception as exc:
         log.error(exc)

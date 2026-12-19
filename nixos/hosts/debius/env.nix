@@ -17,5 +17,7 @@ pkgs.buildEnv {
     jq
     # To test TUI from a non-interactive shell
     tmux
+    # Claude Code voice mode records with sox (through the host's PulseAudio socket)
+    sox
   ];
 }
