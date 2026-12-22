@@ -3,6 +3,7 @@
 import argparse
 import os
 import subprocess
+import sys
 import time
 
 SIGNALS = [
@@ -125,4 +126,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (KeyboardInterrupt, EOFError):
+        print()
+        sys.exit(130)
