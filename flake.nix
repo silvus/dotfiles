@@ -36,6 +36,13 @@
       url = "github:tangency-labs/solidcraft/v0.57.0";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
+
+    # Floor plans as code (CLI + MCP server), npm monorepo built in nixos/modules/archlang
+    # Pinned to a release tag: bump the tag, then `nix flake update archlang` (and npmDepsHash)
+    archlang = {
+      url = "github:ChanMeng666/archlang/v1.74.1";
+      flake = false;
+    };
   };
 
   outputs =
@@ -50,6 +57,7 @@
       devops,
       llm-agents,
       solidcraft,
+      archlang,
     }:
     let
       # Arch for this flake's own outputs (pkgs, devShells, apps, home-manager)
@@ -82,6 +90,7 @@
               mot
               llm-agents
               solidcraft
+              archlang
               ;
           };
           modules = [
@@ -152,7 +161,7 @@
 
       # Debius container environment (installed by bin/debius)
       packages.${system}.debius = import ./nixos/hosts/debius/env.nix {
-        inherit pkgs llm-agents;
+        inherit pkgs llm-agents archlang;
       };
 
       # Run this with `nix develop`

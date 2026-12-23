@@ -2,7 +2,7 @@
 # Not a NixOS host: only the user environment installed into silvus's Nix
 # profile inside the container.
 
-{ pkgs, llm-agents }:
+{ pkgs, llm-agents, archlang }:
 
 pkgs.buildEnv {
   name = "debius-env";
@@ -19,5 +19,7 @@ pkgs.buildEnv {
     tmux
     # Claude Code voice mode records with sox (through the host's PulseAudio socket)
     sox
+    # ArchLang CLI + MCP server (archlang-mcp, see .mcp.json)
+    (callPackage ../../modules/archlang/package.nix { src = archlang; })
   ];
 }

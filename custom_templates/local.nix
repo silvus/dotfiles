@@ -8,9 +8,10 @@
   #
 }
 
-# SolidCraft MCP CLI in the claudius VM
+# SolidCraft / ArchLang MCP in the claudius VM
 # optionalAttrs, not mkIf: other hosts don't declare this option at all.
 # // lib.optionalAttrs (hostname == "claudius") {
   # claudius.solidcraft = true;
+  # claudius.archlang = true;
 # }
 #

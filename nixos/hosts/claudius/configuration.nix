@@ -5,6 +5,7 @@
   lib,
   llm-agents,
   solidcraft,
+  archlang,
   ...
 }:
 
@@ -26,6 +27,9 @@ let
         postInstall = "";
         postFixup = "";
       });
+
+  # CLI + MCP server (stdio, runs fully in the VM: no host bridge needed)
+  archlang-pkg = pkgs.callPackage ../../modules/archlang/package.nix { src = archlang; };
 in
 {
   imports = [
@@ -33,6 +37,9 @@ in
     # Off by default: built from source (no binary cache), too long on a laptop.
     # Enable it per machine in custom/local.nix (see the hostname guard there).
     { options.claudius.solidcraft = lib.mkEnableOption "the SolidCraft MCP CLI (see .mcp.json)"; }
+    {
+      options.claudius.archlang = lib.mkEnableOption "the ArchLang CLI and MCP server (see .mcp.json)";
+    }
     # ../../modules/keyboard.nix
     # ../../modules/syncthing.nix
     # ../../modules/desktop_base.nix
@@ -63,7 +70,8 @@ in
       llm-agents.packages.${stdenv.hostPlatform.system}.claude-code
       # llm-agents.packages.${stdenv.hostPlatform.system}.codex
     ]
-    ++ lib.optional config.claudius.solidcraft solidcraft-cli;
+    ++ lib.optional config.claudius.solidcraft solidcraft-cli
+    ++ lib.optional config.claudius.archlang archlang-pkg;
 
   # More aggressive GC
   nix.gc.dates = lib.mkForce "hourly";

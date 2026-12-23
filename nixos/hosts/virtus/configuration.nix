@@ -11,6 +11,7 @@
     ./hardware-configuration.nix
     ../../modules/profiles/desktop.nix
     ../../modules/solidcraft.nix
+    ../../modules/archlang
   ];
 
   # Per-host, not shared via base.nix.

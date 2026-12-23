@@ -1,5 +1,22 @@
 {
   "nodes": {
+    "archlang": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797217925,
+        "narHash": "sha256-ZmGfXrNUW/fUjMRmipqAIOBG54oZUdXWTC+civGjZqs=",
+        "owner": "ChanMeng666",
+        "repo": "archlang",
+        "rev": "d18fa504d6c60b36e5e80c8165061f3bcd2d2854",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ChanMeng666",
+        "ref": "v1.74.1",
+        "repo": "archlang",
+        "type": "github"
+      }
+    },
     "bun2nix": {
       "inputs": {
         "flake-parts": [
@@ -258,6 +275,7 @@
     },
     "root": {
       "inputs": {
+        "archlang": "archlang",
         "devops": "devops",
         "home-manager": "home-manager",
         "llm-agents": "llm-agents",
