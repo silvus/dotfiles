@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 let
   keyboard_config = builtins.readFile ./../../approot/etc/keyd/default.conf;
@@ -9,8 +9,20 @@ in
   # Console keymap
   console = {
     # keyMap = "us";
-    # Derive from X11 value
-    useXkbConfig = true;
+    # Derived from the X11 value, like useXkbConfig, but without Alt+Left/Right:
+    # the kernel can still see them under a Wayland session (niri) and change the TTY.
+    # Ctrl+Alt+Fx still works.
+    keyMap =
+      let
+        inherit (config.services.xserver) xkb;
+      in
+      pkgs.runCommand "xkb-console-keymap" { preferLocalBuild = true; } ''
+        '${pkgs.buildPackages.ckbcomp}/bin/ckbcomp' \
+          -I${config.environment.sessionVariables.XKB_CONFIG_ROOT} \
+          -model '${xkb.model}' -layout '${xkb.layout}' \
+          -option '${xkb.options}' -variant '${xkb.variant}' > keymap
+        sed 's/Decr_Console/Left/g; s/Incr_Console/Right/g' keymap > "$out"
+      '';
   };
 
   # Configure keymap in X11
