@@ -31,7 +31,8 @@ with lib;
     enable = true;
     remotePlay.openFirewall = true;
     dedicatedServer.openFirewall = true;
-    gamescopeSession.enable = true;
+    # No Steam (Big Picture) session in LightDM
+    gamescopeSession.enable = false;
   };
 
   # GameMode for performance optimization
