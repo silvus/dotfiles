@@ -29,10 +29,24 @@ config.audible_bell = "Disabled";
 
 --Dynamic theme
 -- https://wezterm.org/config/lua/wezterm.gui/get_appearance.html
+-- Dark by default: get_appearance() also says light when the desktop portal has no preference
+-- or is not ready yet (session start), so light must be confirmed by the setting (bin/going-dark)
+local function light_is_set()
+	local dconf = io.popen('dconf read /org/gnome/desktop/interface/color-scheme 2>/dev/null')
+	if not dconf then
+		return false
+	end
+	local value = dconf:read('*a') or ''
+	dconf:close()
+	return value:find('prefer-light', 1, true) ~= nil
+end
 local function get_appearance()
 	-- wezterm.gui is not available to the mux server
 	if wezterm.gui then
-		return wezterm.gui.get_appearance()
+		local appearance = wezterm.gui.get_appearance()
+		if appearance:find 'Dark' or light_is_set() then
+			return appearance
+		end
 	end
 	return 'Dark'
 end
