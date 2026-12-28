@@ -14,6 +14,21 @@
 
 PROGNAME=$(basename "$0")
 
+# niri: built-in picker, click on a window (Escape to cancel)
+# The app-id is the class of Wayland. The last line can be pasted in a window-rule of niri/config.kdl
+if [[ -n "${NIRI_SOCKET:-}" ]]; then
+    WINDOW=$(niri msg --json pick-window)
+    if [[ -z "$WINDOW" || "$WINDOW" == "null" ]]; then
+        echo "$PROGNAME: no window selected" >&2
+        exit 1
+    fi
+    jq -r '
+        "[app_id=\(.app_id // "" | tojson) floating=\(.is_floating) id=\(.id) pid=\(.pid) title=\(.title // "" | tojson)]",
+        (.app_id // "" | gsub("(?<c>[][.+*?^$(){}|\\\\])"; "\\" + .c) | "match app-id=r#\"^\(.)$\"#")
+    ' <<<"$WINDOW"
+    exit 0
+fi
+
 # Wayland version (https://gist.github.com/crispyricepc/f313386043395ff06570e02af2d9a8e0)
 # Dependencies:
 # - swaymsg

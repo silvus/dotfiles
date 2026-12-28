@@ -1,6 +1,10 @@
 { pkgs, ... }:
 
 {
+
+  # Awesome is the default session
+  services.displayManager.defaultSession = "none+awesome";
+
   # System packages — X11 tools and desktop utilities
   environment.systemPackages = with pkgs; [
     # Window manager

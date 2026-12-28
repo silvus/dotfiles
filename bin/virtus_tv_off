@@ -12,20 +12,51 @@ set -o pipefail
 
 AUTORANDR_PROFILE="stacked"
 
+# Screens for niri
+TV_NAME="LG TV"
+TOP_MODEL="ASUS VP278"
+
 MX3_CARD="alsa_card.usb-TOPPING_MX3-01"
 MX3_SINK="alsa_output.usb-TOPPING_MX3-01.analog-stereo"
 MX3_PROFILE="output:analog-stereo"
 
-# Sleep: same timers as the session (nixos/modules/desktop_awesome.nix)
-# first so it is restored even if the rest fails
-xset s 2100 2100
-xset +dpms
-xset dpms 2700 2700 2700
+# niri_output <model>: connector of the plugged screen, on or off
+# (not the same names as in X11: HDMI-A-1...)
+niri_output() {
+  niri msg --json outputs | jq -r --arg m "$1" 'first(.[] | select(.model | contains($m))) | .name'
+}
 
-# Screens: turn off the TV first, autorandr does it in the same xrandr call
-# as the framebuffer resize, which fails (same as at login in configuration.nix)
-xrandr --output HDMI-1 --off
-autorandr --load "$AUTORANDR_PROFILE"
+niri_desk() {
+  local tv top
+  noctalia msg caffeine-disable || true
+  tv=$(niri_output "$TV_NAME")
+  if [[ -n "$tv" ]]; then
+    niri msg output "$tv" off
+  fi
+  top=$(niri_output "$TOP_MODEL")
+  if [[ -n "$top" ]]; then
+    niri msg output "$top" on
+  fi
+}
+
+xorg_desk() {
+  # Sleep: same timers as the session (nixos/modules/desktop_awesome.nix)
+  # first so it is restored even if the rest fails
+  xset s 2100 2100
+  xset +dpms
+  xset dpms 2700 2700 2700
+
+  # Screens: turn off the TV first, autorandr does it in the same xrandr call
+  # as the framebuffer resize, which fails (same as at login in configuration.nix)
+  xrandr --output HDMI-1 --off
+  autorandr --load "$AUTORANDR_PROFILE"
+}
+
+if [[ -n "${NIRI_SOCKET:-}" ]]; then
+  niri_desk
+else
+  xorg_desk
+fi
 
 # Sound: back to the MX3 first (off/on cycle to get a working sink),
 # then disable the HDMI audio profiles once nothing plays on them

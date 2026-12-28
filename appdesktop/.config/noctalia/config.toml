@@ -1,0 +1,233 @@
+# Noctalia, laid out like the awesome bar, in dark blue
+# https://docs.noctalia.dev/v5/
+#
+# Reloaded on save. Check with: noctalia config validate
+# Changes made in the settings window go to ~/.local/state/noctalia/settings.toml
+
+[shell]
+font_family = "DejaVu Sans"
+corner_radius_scale = 0.0
+clipboard_enabled = true
+telemetry_enabled = false
+setup_wizard_enabled = false
+# Noctalia is a service: keep the programs it started alive when it restarts
+launch_apps_as_systemd_services = true
+
+[shell.animation]
+speed = 2.0
+
+# Attached panels come out of the left bar
+[shell.panel]
+launcher_placement = "floating"
+session_placement = "floating"
+
+# Locking is done by swaylock (bin/lock-screen): the Noctalia lock screen
+# rejects every password when it is installed by nix on Ubuntu
+[lockscreen]
+enabled = false
+
+[[shell.session.actions]]
+action = "command"
+label = "Lock"
+glyph = "lock"
+command = "$HOME/.dotfiles/bin/lock-screen"
+shortcut = "1"
+
+[[shell.session.actions]]
+action = "logout"
+shortcut = "2"
+
+# [[shell.session.actions]]
+# action = "suspend"
+# command = "$HOME/.dotfiles/bin/lock-screen && systemctl suspend"
+# shortcut = "3"
+
+[[shell.session.actions]]
+action = "reboot"
+shortcut = "4"
+
+[[shell.session.actions]]
+action = "shutdown"
+variant = "destructive"
+shortcut = "5"
+
+# Power off the screens after 45 min, never lock alone
+[idle.behavior.screen-off]
+timeout = 2700
+action = "screen_off"
+enabled = true
+
+[theme]
+mode = "dark"
+source = "custom"
+custom_palette = "DarkBlue"
+
+# Colors are defined in each program config, download nothing
+[theme.templates]
+enable_builtin_templates = false
+enable_community_templates = false
+
+# No weather, and hide its tab in the control center
+[weather]
+enabled = false
+
+[control_center]
+hidden_tabs = ["weather"]
+
+[control_center.calendar]
+show_week_numbers = true
+
+# Fixed hours for the night light, no location lookup
+[location]
+custom_schedule = true
+sunset = "21:30"
+sunrise = "09:30"
+
+# Night light from sunset to sunrise, as set above (force = true for all day)
+[nightlight]
+enabled = true
+force = false
+temperature_night = 4000
+
+[wallpaper]
+directory = "~/.dotfiles/appdesktop/.config/awesome/wallpapers"
+transition = ["fade"]
+
+[wallpaper.default]
+path = "~/.dotfiles/appdesktop/.config/niri/wallpaper.jpg"
+
+[notification]
+position = "bottom_right"
+
+# ---------------------------------------------------------------------
+# Bar
+# ---------------------------------------------------------------------
+[bar.main]
+position = "left"
+# As thin as the widgets, with their backgrounds up to both edges:
+# the empty margin on the right looked like a gap before the apps
+thickness = 22
+# Widgets a bit smaller to fit
+scale = 0.9
+capsule_thickness = 1.0
+background_opacity = 0.75
+radius = 0
+margin_ends = 0
+margin_edge = 0
+padding = 4
+shadow = false
+start = ["workspaces", "taskbar"]
+center = []
+end = ["tray", "group:monitor", "group_space", "group:status", "clock_space", "clock", "session"]
+widget_spacing = 8
+
+# Graphs, all three open the system tab like a single button (see [widget.*.actions])
+[[bar.main.capsule_group]]
+id = "monitor"
+members = ["cpu", "ram", "net_down"]
+fill = "surface_container"
+radius = 4
+padding = 6
+widget_spacing = 8
+
+# Icons
+[[bar.main.capsule_group]]
+id = "status"
+members = ["mic", "volume", "battery", "notifications"]
+fill = "surface_container"
+radius = 4
+padding = 6
+widget_spacing = 8
+
+# Bar on the main screen only: hide it on the others
+# match: connector, or text from the description (see: niri msg outputs)
+[bar.main.monitor.virtus_top]
+match = "ASUS VP278"
+enabled = false
+
+# First character of the workspace name: "2-code" is 2
+[widget.workspaces]
+label_source = "name"
+max_label_chars = 1
+# Square, all the same size
+active_pill_size = 1.0
+capsule_radius = 0
+focused_color = "primary"
+occupied_color = "outline_variant"
+empty_color = "surface_container"
+# Also hides the empty workspace niri always keeps after the last one ("11")
+hide_when_empty = true
+
+[widget.taskbar]
+only_active_workspace = true
+# Focused app: full color with a bright dot, the others are dimmed
+active_opacity = 1.0
+inactive_opacity = 0.4
+active_indicator_color = "#ffffff"
+
+# Not in the bar, the control center has it. To show it: add "network" to a group
+[widget.network]
+show_label = false
+vpn_status = "both"
+
+[widget.cpu]
+type = "sysmon"
+stat = "cpu_usage"
+visualization = "graph"
+show_value = false
+color = "primary"
+
+[widget.cpu.actions]
+left = "panel-toggle control-center system"
+
+[widget.ram]
+type = "sysmon"
+stat = "ram_pct"
+visualization = "graph"
+show_value = false
+color = "tertiary"
+
+[widget.ram.actions]
+left = "panel-toggle control-center system"
+
+# Download speed
+[widget.net_down]
+type = "sysmon"
+stat = "net_rx"
+visualization = "graph"
+show_value = false
+color = "secondary"
+
+[widget.net_down.actions]
+left = "panel-toggle control-center system"
+
+[widget.mic]
+type = "volume"
+device = "input"
+show_label = false
+
+[widget.mic.actions]
+right = "mic-mute"
+
+# Icon only: Noctalia has no graph for the volume
+[widget.volume]
+show_label = false
+
+# Drawn battery, filled to its level
+[widget.battery]
+display_mode = "graphic"
+show_label = false
+
+# Space between the graphs and the icons
+[widget.group_space]
+type = "spacer"
+length = 14
+
+# Space above the clock (replaces widget_spacing, not added to it)
+[widget.clock_space]
+type = "spacer"
+length = 22
+
+[widget.clock]
+vertical_format = "{:%H\n%M}"
+tooltip_format = "{:%A %d %B %Y}"

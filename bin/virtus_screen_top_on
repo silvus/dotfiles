@@ -11,6 +11,31 @@ AUTORANDR_PROFILE="stacked"
 
 TOP_OUTPUT="HDMI-0"
 TV_OUTPUT="HDMI-1"
+# Same screen for niri
+TOP_MODEL="ASUS VP278"
+
+# niri: its own command, the position comes back from config.kdl
+if [[ -n "${NIRI_SOCKET:-}" ]]; then
+  # Connector names are not the same as in X11 (HDMI-A-1...), "logical" is null when off
+  read -r output enabled < <(niri msg --json outputs |
+    jq -r --arg m "$TOP_MODEL" 'first(.[] | select(.model == $m)) | "\(.name) \(.logical != null)"') || true
+  if [[ -z "${output:-}" ]]; then
+    notify-send -u critical "Screen" "Top screen ($TOP_MODEL) not connected"
+    exit 1
+  fi
+  if [[ "$enabled" == "true" ]]; then
+    notify-send "Screen" "Top screen already on"
+    exit 0
+  fi
+  # The TV takes its place
+  if niri msg --json outputs | jq -e 'any(.[]; (.model | contains("LG TV")) and .logical != null)' >/dev/null; then
+    notify-send -u critical "Screen" "TV on, use virtus_tv_off to get the top screen back"
+    exit 1
+  fi
+  niri msg output "$output" on
+  notify-send "Screen" "Top screen on"
+  exit 0
+fi
 
 # is_active <output>: the output is enabled (has a geometry)
 is_active() {

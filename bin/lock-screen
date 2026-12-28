@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+
+# Lock the Wayland session (niri)
+#
+# The distribution's swaylock comes first: outside NixOS, a locker installed by nix
+# can't use the host PAM and rejects every password.
+
+set -e
+set -u
+
+SWAYLOCK=swaylock
+if [[ -x /usr/bin/swaylock ]]; then
+	SWAYLOCK=/usr/bin/swaylock
+elif [[ ! -e /etc/NIXOS ]]; then
+	notify-send -u critical "Lock" "swaylock is missing: sudo apt install swaylock" || true
+	exit 1
+fi
+
+# Already locked
+if pgrep -u "$(id -u)" -x swaylock >/dev/null; then
+	exit 0
+fi
+
+exec "$SWAYLOCK" --daemonize --color 000305 --scaling tile \
+	--image "$HOME/.dotfiles/appdesktop/.config/awesome/wallpapers/lock_1.png" \
+	--show-failed-attempts --ignore-empty-password

@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+
+# Add or remove the "Niri (nix)" entry in the GDM session menu
+# GDM only reads system directories, home-manager can't do it.
+
+set -e
+set -u
+
+SESSION_FILE="/usr/share/wayland-sessions/niri-nix.desktop"
+NIRI_SESSION="$HOME/.nix-profile/bin/niri-session"
+
+case "${1:-}" in
+	install)
+		if [[ ! -x "$NIRI_SESSION" ]]; then
+			echo "$NIRI_SESSION not found, run home-manager switch first" >&2
+			exit 1
+		fi
+		sudo tee "$SESSION_FILE" >/dev/null <<-EOF
+			[Desktop Entry]
+			Name=Niri (nix)
+			Comment=A scrollable-tiling Wayland compositor
+			Exec=$NIRI_SESSION
+			Type=Application
+			DesktopNames=niri
+		EOF
+		# The host locker, the only one able to check the password
+		if [[ ! -x /usr/bin/swaylock ]]; then
+			sudo apt install swaylock
+		fi
+		echo "Log out, then pick \"Niri (nix)\" in the gear menu of the login screen"
+		;;
+	remove)
+		sudo rm -f "$SESSION_FILE"
+		echo "Session removed (swaylock is kept)"
+		;;
+	*)
+		echo "Usage: $(basename "$0") <install|remove>" >&2
+		exit 1
+		;;
+esac

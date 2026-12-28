@@ -13,6 +13,8 @@ set -o pipefail
 TV_OUTPUT="HDMI-1"
 # Monitor name from the TV EDID, reported by its HDMI audio port (ELD)
 TV_NAME="LG TV"
+# Top screen, for niri
+TOP_MODEL="ASUS VP278"
 
 # Revert to the desk (screens and sound) and report
 fail() {
@@ -41,14 +43,47 @@ tv_audio_profile() {
     END { if (found) print found }'
 }
 
+# niri_output <model>: connector of the plugged screen, on or off
+# (not the same names as in X11: HDMI-A-1...)
+niri_output() {
+  niri msg --json outputs | jq -r --arg m "$1" 'first(.[] | select(.model | contains($m))) | .name'
+}
+
+# Same layout as with xrandr, temporary: config.kdl is not changed
+niri_screens() {
+  local tv top mode
+  tv=$(niri_output "$TV_NAME")
+  if [[ -z "$tv" ]]; then
+    notify-send -u critical "TV" "TV ($TV_NAME) not connected"
+    exit 1
+  fi
+  # niri wants the exact refresh rate (59.940, 60.000...): take the closest to 60
+  mode=$(niri msg --json outputs | jq -r --arg o "$tv" '
+    [.[$o].modes[] | select(.width == 1920 and .height == 1080)]
+    | min_by(.refresh_rate - 60000 | fabs) // empty
+    | "1920x1080@\(.refresh_rate / 1000)"')
+
+  top=$(niri_output "$TOP_MODEL")
+  if [[ -n "$top" ]]; then
+    niri msg output "$top" off
+  fi
+  niri msg output "$tv" mode "${mode:-auto}"
+  niri msg output "$tv" position set 320 0
+  niri msg output "$tv" on
+}
+
 # Screens: only if the TV is plugged, to avoid a blank layout
-if ! xrandr --query | awk -v o="$TV_OUTPUT" '$1 == o && $2 == "connected" { f = 1 } END { exit !f }'; then
-  notify-send -u critical "TV" "TV not connected on $TV_OUTPUT"
-  exit 1
-fi
 # Native is 3840x2160, 1080p is lighter for the graphic card
-xrandr --output HDMI-0 --off
-xrandr --output DP-2 --primary --mode 2560x1080 --rate 60 --pos 0x1080 --output "$TV_OUTPUT" --mode 1920x1080 --rate 60 --pos 320x0
+if [[ -n "${NIRI_SOCKET:-}" ]]; then
+  niri_screens
+else
+  if ! xrandr --query | awk -v o="$TV_OUTPUT" '$1 == o && $2 == "connected" { f = 1 } END { exit !f }'; then
+    notify-send -u critical "TV" "TV not connected on $TV_OUTPUT"
+    exit 1
+  fi
+  xrandr --output HDMI-0 --off
+  xrandr --output DP-2 --primary --mode 2560x1080 --rate 60 --pos 0x1080 --output "$TV_OUTPUT" --mode 1920x1080 --rate 60 --pos 320x0
+fi
 
 # Sound: wait for the HDMI handshake to expose the TV audio port
 hdmi_card=""
@@ -74,6 +109,13 @@ pactl list short sink-inputs | awk '{print $1}' | while read -r input; do
 done
 
 # No sleep while on the TV
-xset s off -dpms
+if [[ -n "${NIRI_SOCKET:-}" ]]; then
+  if ! noctalia msg caffeine-enable; then
+    notify-send -u critical "TV" "TV on, sound on HDMI, but sleep is still enabled (Noctalia not responding)"
+    exit 0
+  fi
+else
+  xset s off -dpms
+fi
 
 notify-send "TV" "TV on, sound on HDMI, no sleep"

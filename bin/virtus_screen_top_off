@@ -12,6 +12,27 @@ set -o pipefail
 TOP_OUTPUT="HDMI-0"
 MAIN_OUTPUT="DP-2"
 TV_OUTPUT="HDMI-1"
+# Same screen for niri
+TOP_MODEL="ASUS VP278"
+
+# niri: its own command, xrandr only sees the fake screens of Xwayland.
+# Temporary, positions stay in config.kdl. The windows move to the ultrawide.
+if [[ -n "${NIRI_SOCKET:-}" ]]; then
+  # Connector names are not the same as in X11 (HDMI-A-1...), "logical" is null when off
+  read -r output enabled < <(niri msg --json outputs |
+    jq -r --arg m "$TOP_MODEL" 'first(.[] | select(.model == $m)) | "\(.name) \(.logical != null)"') || true
+  if [[ -z "${output:-}" ]]; then
+    notify-send -u critical "Screen" "Top screen ($TOP_MODEL) not connected"
+    exit 1
+  fi
+  if [[ "$enabled" == "false" ]]; then
+    notify-send "Screen" "Top screen already off"
+    exit 0
+  fi
+  niri msg output "$output" off
+  notify-send "Screen" "Top screen off"
+  exit 0
+fi
 
 # is_active <output>: the output is enabled (has a geometry)
 is_active() {

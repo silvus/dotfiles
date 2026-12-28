@@ -129,6 +129,7 @@
     playerctl # MPRIS control interface
     wl-clipboard # Clipboard (bin/copy)
     wev # xev for Wayland (bin/x_get_key)
+    wtype # Type text on Wayland (niri date keys)
     # moc # Music player
     # mot.packages.${pkgs.stdenv.hostPlatform.system}.default # music on terminal
     # monolith # Website archiver
@@ -183,6 +184,22 @@
       emoji = [ "Noto Color Emoji" ];
     };
   };
+
+  # niri + Noctalia session
+  # After the first switch, run once: ~/.dotfiles/bin/niri-ubuntu-session install
+  wayland.windowManager.niri = {
+    enable = true;
+    # Use the Ubuntu portals, nix ones would also replace those of GNOME
+    portalPackage = null;
+  };
+  xdg.configFile."xdg-desktop-portal/niri-portals.conf".source =
+    "${pkgs.niri}/share/xdg-desktop-portal/niri-portals.conf";
+  programs.noctalia = {
+    enable = true;
+    systemd.enable = true;
+  };
+  # Start Noctalia with niri only (the default target is also reached by GNOME)
+  wayland.systemd.target = "niri.service";
 
   # Syncthing as a user service (same GUI address as syncthing.nix)
   services.syncthing = {
