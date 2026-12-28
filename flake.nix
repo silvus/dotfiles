@@ -29,20 +29,6 @@
 
     # Claude and others (keeps its own nixpkgs to match the numtide binary cache)
     llm-agents.url = "github:numtide/llm-agents.nix";
-
-    # Parametric 3D CAD (desktop app + MCP CLI)
-    # Pinned to a release tag: bump the tag, then `nix flake update solidcraft`
-    solidcraft = {
-      url = "github:tangency-labs/solidcraft/v0.57.0";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
-
-    # Floor plans as code (CLI + MCP server), npm monorepo built in nixos/modules/archlang
-    # Pinned to a release tag: bump the tag, then `nix flake update archlang` (and npmDepsHash)
-    archlang = {
-      url = "github:ChanMeng666/archlang/v1.74.1";
-      flake = false;
-    };
   };
 
   outputs =
@@ -56,8 +42,6 @@
       mot,
       devops,
       llm-agents,
-      solidcraft,
-      archlang,
     }:
     let
       # Arch for this flake's own outputs (pkgs, devShells, apps, home-manager)
@@ -89,8 +73,6 @@
               movies
               mot
               llm-agents
-              solidcraft
-              archlang
               ;
           };
           modules = [
@@ -161,7 +143,7 @@
 
       # Debius container environment (installed by bin/debius)
       packages.${system}.debius = import ./nixos/hosts/debius/env.nix {
-        inherit pkgs llm-agents archlang;
+        inherit pkgs llm-agents;
       };
 
       # Run this with `nix develop`

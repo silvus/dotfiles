@@ -1,11 +1,8 @@
 # SolidCraft - Parametric 3D CAD + MCP CLI
-{ pkgs, solidcraft, ... }:
+# The app itself is not installed: built on first use by bin/solidcraft
+{ pkgs, ... }:
 
 {
-  environment.systemPackages = [
-    solidcraft.packages.${pkgs.stdenv.hostPlatform.system}.default
-  ];
-
   # SolidCraft MCP for the claudius VM (see .mcp.json)
   # The app's control channel only listens on loopback (run it with `solidcraft --control 27878`)
   # Keep its per-launch token in the gitignored custom/ dir, which claudius already mounts

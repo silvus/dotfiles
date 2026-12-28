@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+
+# SolidCraft (parametric 3D CAD), not installed in the system: built on demand.
+# `solidcraft` builds the latest release if it is not there yet, then runs it.
+# `solidcraft-cli` (symlink) uses the version already built, to match the running app.
+
+set -euo pipefail
+
+REPO="tangency-labs/solidcraft"
+
+name="$(basename "$0")"
+state="${XDG_STATE_HOME:-$HOME/.local/state}/nix-ondemand"
+link="${state}/solidcraft" # Also a GC root: survives garbage collections
+bin="${link}/bin/${name}"
+
+if [ ! -x "$bin" ] && [ "${1:-}" = "mcp" ]; then
+	# An MCP client would time out during the build
+	echo "SolidCraft is not built yet, run once: solidcraft" >&2
+	exit 1
+fi
+
+if [ ! -x "$bin" ] || [ "$name" = "solidcraft" ]; then
+	# Redirects to .../releases/tag/<latest stable release>
+	latest="$(curl -sfL --max-time 10 -o /dev/null -w '%{url_effective}' "https://github.com/${REPO}/releases/latest" || true)"
+	case "$latest" in
+		*/releases/tag/*) latest="${latest##*/}" ;;
+		*) latest="" ;;
+	esac
+
+	if [ -z "$latest" ]; then
+		echo "Can't find the latest SolidCraft release (offline?)" >&2
+	elif [ ! -x "$bin" ] || [ "$(cat "${link}.version" 2>/dev/null)" != "$latest" ]; then
+		echo "Building SolidCraft ${latest}, this can take a while..." >&2
+		mkdir -p "$state"
+		if nix --extra-experimental-features "nix-command flakes" \
+			build "github:${REPO}/${latest}" --out-link "$link" --print-build-logs >&2; then
+			echo "$latest" >"${link}.version"
+		else
+			echo "Build of SolidCraft ${latest} failed" >&2
+		fi
+	fi
+
+	# Offline or broken release: keep using the previous build, if any
+	[ -x "$bin" ] || exit 1
+fi
+
+exec "$bin" "$@"

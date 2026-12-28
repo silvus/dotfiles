@@ -1,22 +1,5 @@
 {
   "nodes": {
-    "archlang": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1797217925,
-        "narHash": "sha256-ZmGfXrNUW/fUjMRmipqAIOBG54oZUdXWTC+civGjZqs=",
-        "owner": "ChanMeng666",
-        "repo": "archlang",
-        "rev": "d18fa504d6c60b36e5e80c8165061f3bcd2d2854",
-        "type": "github"
-      },
-      "original": {
-        "owner": "ChanMeng666",
-        "ref": "v1.74.1",
-        "repo": "archlang",
-        "type": "github"
-      }
-    },
     "bun2nix": {
       "inputs": {
         "flake-parts": [
@@ -275,7 +258,6 @@
     },
     "root": {
       "inputs": {
-        "archlang": "archlang",
         "devops": "devops",
         "home-manager": "home-manager",
         "llm-agents": "llm-agents",
@@ -283,8 +265,7 @@
         "mot": "mot",
         "movies": "movies",
         "nixpkgs": "nixpkgs_2",
-        "nixpkgs-unstable": "nixpkgs-unstable",
-        "solidcraft": "solidcraft"
+        "nixpkgs-unstable": "nixpkgs-unstable"
       }
     },
     "rust-overlay": {
@@ -347,27 +328,6 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "type": "github"
-      }
-    },
-    "solidcraft": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs-unstable"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796573612,
-        "narHash": "sha256-TvOfvmXy66fzuGUWCxGfNPhVcUW+kEi3519o5kDVG2c=",
-        "owner": "tangency-labs",
-        "repo": "solidcraft",
-        "rev": "7e2995b7b28dc8bde00ff9159c191839a95634f6",
-        "type": "github"
-      },
-      "original": {
-        "owner": "tangency-labs",
-        "ref": "v0.57.0",
-        "repo": "solidcraft",
         "type": "github"
       }
     },

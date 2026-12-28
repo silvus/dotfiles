@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+
+# ArchLang (floor plans as code), not installed in the system: built on first use,
+# then only when nixos/modules/archlang changes.
+# Also called as `archlang-mcp` (symlink), the MCP server.
+
+set -euo pipefail
+
+FLAKE_DIR="${HOME}/.dotfiles/nixos/modules/archlang"
+
+name="$(basename "$0")"
+state="${XDG_STATE_HOME:-$HOME/.local/state}/nix-ondemand"
+link="${state}/archlang" # Also a GC root: survives garbage collections
+bin="${link}/bin/${name}"
+
+if [ "$name" = "archlang-mcp" ]; then
+	# An MCP client would time out during the build
+	if [ ! -x "$bin" ]; then
+		echo "ArchLang is not built yet, run once: archlang --help" >&2
+		exit 1
+	fi
+else
+	version="$(cat "$FLAKE_DIR"/{flake.nix,flake.lock,package.nix} | sha256sum | cut -d ' ' -f 1)"
+	if [ ! -x "$bin" ] || [ "$(cat "${link}.version" 2>/dev/null)" != "$version" ]; then
+		echo "Building ArchLang, this can take a while..." >&2
+		mkdir -p "$state"
+		nix --extra-experimental-features "nix-command flakes" \
+			build "path:${FLAKE_DIR}" --out-link "$link" --print-build-logs >&2
+		echo "$version" >"${link}.version"
+	fi
+fi
+
+exec "$bin" "$@"
