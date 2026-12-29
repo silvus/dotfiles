@@ -176,7 +176,7 @@ window-rule {
     open-on-workspace "1-web"
 }
 window-rule {
-    match app-id=r#"(?i)^(jetbrains-phpstorm|dev\.zed\.Zed|(vs)?codium|code|lite-xl|pragtical|emacs)"#
+    match app-id=r#"(?i)^(jetbrains-phpstorm|dev\.zed\.Zed|code|lite-xl|pragtical|emacs)|codium|vscode|visualstudio"#
     open-on-workspace "2-code"
 }
 window-rule {
@@ -276,7 +276,7 @@ binds {
     Mod+Shift+0 { move-window-to-workspace "0-term"; }
 
     Mod+Tab hotkey-overlay-title="Back to the previous window" { focus-window-previous; }
-    Mod+Q hotkey-overlay-title="Overview of all windows" { toggle-overview; }
+    // Mod+Q hotkey-overlay-title="Overview of all windows" { toggle-overview; }
     Mod+Shift+Tab { focus-column-left-or-last; }
     // Other screens, wherever they are
     Mod+Page_Up   hotkey-overlay-title="Previous screen" { focus-monitor-previous; }
@@ -366,7 +366,8 @@ binds {
 
     // Noctalia
     Mod+B { spawn "noctalia" "msg" "bar-toggle"; }
-    Mod+N hotkey-overlay-title="Toggle notifications" { spawn "noctalia" "msg" "notification-dnd-toggle"; }
+    Mod+N hotkey-overlay-title="Show notifications" { spawn "noctalia" "msg" "panel-toggle" "control-center" "notifications"; }
+    Mod+Shift+N hotkey-overlay-title="Do not disturb" { spawn "noctalia" "msg" "notification-dnd-toggle"; }
     Mod+Shift+S hotkey-overlay-title="Session menu" { spawn "noctalia" "msg" "panel-toggle" "session"; }
     Mod+Shift+F2 hotkey-overlay-title="Next keyboard layout" { switch-layout "next"; }
     Mod+Shift+L hotkey-overlay-title="Lock" { spawn "~/.dotfiles/bin/lock-screen"; }
