@@ -116,7 +116,7 @@ margin_ends = 0
 margin_edge = 0
 padding = 4
 shadow = false
-start = ["workspaces", "taskbar"]
+start = ["workspaces", "apps_space", "taskbar"]
 center = []
 end = ["tray", "group:monitor", "group_space", "group:status", "clock_space", "clock", "session"]
 widget_spacing = 8
@@ -220,6 +220,11 @@ show_label = false
 
 # Space between the graphs and the icons
 [widget.group_space]
+type = "spacer"
+length = 14
+
+# Space between the workspaces and the apps
+[widget.apps_space]
 type = "spacer"
 length = 14
 
