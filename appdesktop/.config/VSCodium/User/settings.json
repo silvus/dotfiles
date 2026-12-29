@@ -12,6 +12,8 @@
         "__pypackages__/<major.minor>/lib"
     ],
     "workbench.tree.indent": 16,
+    "explorer.autoReveal": true,
+    "scm.defaultViewMode": "tree",
     "workbench.list.horizontalScrolling": true,
     "editor.formatOnSave": true,
     "editor.copyWithSyntaxHighlighting": false,
