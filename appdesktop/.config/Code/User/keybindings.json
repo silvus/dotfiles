@@ -1,0 +1,307 @@
+[
+	// Save
+	{
+		"key": "ctrl+shift+s",
+		"command": "-workbench.action.files.saveAs"
+	},
+	{
+		"key": "ctrl+shift+s",
+		"command": "workbench.action.files.saveFiles"
+	},
+	// File switch
+	{
+		"key": "ctrl+e",
+		"command": "workbench.action.quickOpenPreviousEditor"
+	},
+	{
+		"key": "ctrl+e",
+		"command": "workbench.action.quickOpenNavigateNextInFilePicker",
+		"when": "inFilesPicker && inQuickOpen"
+	},
+	{
+		"key": "ctrl+p",
+		"command": "workbench.action.quickOpenPreviousEditor"
+	},
+	{
+		"key": "ctrl+p",
+		"command": "workbench.action.quickOpenNavigateNextInFilePicker",
+		"when": "inFilesPicker && inQuickOpen"
+	},
+	{
+		"key": "ctrl+p",
+		"command": "-workbench.action.quickOpen"
+	},
+	{
+		"key": "ctrl+r",
+		"command": "workbench.action.gotoSymbol"
+	},
+	{
+		"key": "ctrl+shift+r",
+		"command": "workbench.action.showAllSymbols"
+	},
+	// Workspace switch
+	{
+		"key": "ctrl+shift+w",
+		"command": "workbench.action.openRecent"
+	},
+	// Splits
+	{
+		"key": "ctrl+h",
+		"command": "workbench.action.splitEditor"
+	},
+	{
+		"key": "ctrl+h",
+		"command": "-editor.action.startFindReplaceAction"
+	},
+	// Splits navigation
+	{
+		"key": "ctrl+enter",
+		"command": "workbench.action.navigateEditorGroups"
+	},
+	{
+		"key": "ctrl+enter",
+		"command": "-editor.action.insertLineAfter",
+	},
+	{
+		"key": "alt+right",
+		"command": "workbench.action.navigateRight"
+	},
+	{
+		"key": "alt+left",
+		"command": "workbench.action.navigateLeft"
+	},
+	{
+		"key": "alt+up",
+		"command": "workbench.action.navigateUp"
+	},
+	{
+		"key": "alt+up",
+		"command": "-editor.action.moveLinesUpAction",
+		"when": "editorTextFocus && !editorReadonly"
+	},
+	{
+		"key": "alt+down",
+		"command": "workbench.action.navigateDown"
+	},
+	{
+		"key": "alt+down",
+		"command": "-editor.action.moveLinesDownAction",
+		"when": "editorTextFocus && !editorReadonly"
+	},
+	// Override the default editor shortcuts used by split resizing.
+	{
+		"key": "shift+alt+right",
+		"command": "-editor.action.smartSelect.expand",
+		"when": "editorTextFocus"
+	},
+	{
+		"key": "shift+alt+left",
+		"command": "-editor.action.smartSelect.shrink",
+		"when": "editorTextFocus"
+	},
+	{
+		"key": "shift+alt+down",
+		"command": "-editor.action.insertCursorBelow",
+		"when": "editorTextFocus"
+	},
+	{
+		"key": "shift+alt+up",
+		"command": "-editor.action.insertCursorAbove",
+		"when": "editorTextFocus"
+	},
+	// New tab
+	{
+		"key": "ctrl+t",
+		"command": "workbench.action.files.newUntitledFile"
+	},
+	{
+		"key": "ctrl+t",
+		"command": "-workbench.action.showAllSymbols"
+	},
+	// Multi cursor
+	{
+		"key": "ctrl+l",
+		"command": "editor.action.addSelectionToNextFindMatch",
+		"when": "editorFocus"
+	},
+	{
+		"key": "ctrl+l",
+		"command": "-expandLineSelection",
+		"when": "textInputFocus"
+	},
+	{
+		"key": "ctrl+k",
+		"command": "editor.action.selectHighlights",
+		"when": "editorFocus"
+	},
+	{
+		"key": "ctrl+shift+l",
+		"command": "editor.action.insertCursorAtEndOfEachLineSelected",
+		"when": "editorTextFocus"
+	},
+	{
+		"key": "ctrl+shift+l",
+		"command": "-editor.action.selectHighlights",
+		"when": "editorFocus"
+	},
+	// Delete line
+	{
+		"key": "ctrl+d",
+		"command": "editor.action.deleteLines",
+		"when": "textInputFocus && !editorReadonly"
+	},
+	{
+		"key": "ctrl+d",
+		"command": "-editor.action.addSelectionToNextFindMatch",
+		"when": "editorFocus"
+	},
+	// Folds
+	{
+		"key": "ctrl+shift+space",
+		"command": "editor.toggleFold",
+		"when": "editorTextFocus && foldingEnabled"
+	},
+	// Markdown extension is changing ctrl+b to bold
+	{
+		"key": "ctrl+b",
+		"command": "-markdown.extension.editing.toggleBold",
+		"when": "editorTextFocus && !editorReadonly && editorLangId == 'markdown'"
+	},
+	// Markdown preview
+	{
+		"key": "ctrl+shift+v",
+		"command": "-markdown.showPreview",
+		"when": "editorLangId == 'markdown'"
+	},
+	{
+		"key": "ctrl+shift+v",
+		"command": "markdown.showPreviewToSide",
+		"when": "editorLangId == 'markdown'"
+	},
+	{
+		"key": "alt+enter",
+		"command": "editor.action.quickFix",
+		"when": "editorHasCodeActionsProvider && editorTextFocus && !editorReadonly"
+	},
+	{
+		"key": "ctrl+shift+b",
+		"command": "-workbench.action.tasks.build"
+	},
+	{
+		"key": "ctrl+shift+b",
+		"command": "workbench.action.toggleEditorWidths"
+	},
+	{
+		"key": "ctrl+b",
+		"command": "-markdown.extension.editing.toggleBold",
+		"when": "editorTextFocus && !editorReadonly && editorLangId =~ /^markdown$|^rmd$|^quarto$/"
+	},
+	{
+		"key": "ctrl+alt+c",
+		"command": "copyFilePath"
+	},
+	{
+		"key": "ctrl+alt+c",
+		"command": "-copyFilePath",
+		"when": "!editorFocus"
+	},
+	// Workbench shortcuts
+	{
+		"key": "alt+v",
+		"command": "workbench.action.splitEditorRight"
+	},
+	{
+		"key": "alt+h",
+		"command": "workbench.action.splitEditorDown"
+	},
+	{
+		"key": "ctrl+alt+left",
+		"command": "workbench.action.moveActiveEditorGroupLeft",
+		"when": "editorFocus"
+	},
+	{
+		"key": "ctrl+alt+right",
+		"command": "workbench.action.moveActiveEditorGroupRight",
+		"when": "editorFocus"
+	},
+	{
+		"key": "ctrl+alt+up",
+		"command": "workbench.action.moveActiveEditorGroupUp",
+		"when": "editorFocus"
+	},
+	{
+		"key": "ctrl+alt+down",
+		"command": "workbench.action.moveActiveEditorGroupDown",
+		"when": "editorFocus"
+	},
+	{
+		"key": "alt+shift+left",
+		"command": "workbench.action.decreaseViewWidth",
+		"when": "editorFocus"
+	},
+	{
+		"key": "alt+shift+right",
+		"command": "workbench.action.increaseViewWidth",
+		"when": "editorFocus"
+	},
+	{
+		"key": "alt+shift+up",
+		"command": "workbench.action.decreaseViewHeight",
+		"when": "editorFocus"
+	},
+	{
+		"key": "alt+shift+down",
+		"command": "workbench.action.increaseViewHeight",
+		"when": "editorFocus"
+	},
+	{
+		"key": "ctrl+shift+t",
+		"command": "workbench.action.reopenClosedEditor"
+	},
+	{
+		"key": "ctrl+q",
+		"command": "workbench.action.closeActiveEditor"
+	},
+	{
+		"key": "alt+w",
+		"command": "workbench.action.closeActiveEditor"
+	},
+	{
+		"key": "ctrl+w",
+		"command": "-workbench.action.closeActiveEditor"
+	},
+	{
+		"key": "ctrl+w",
+		"command": "deleteWordLeft",
+		"when": "editorTextFocus && !editorReadonly"
+	},
+	{
+		"key": "ctrl+a",
+		"command": "editor.action.smartSelect.expand",
+		"when": "editorTextFocus"
+	},
+	{
+		"key": "ctrl+alt+s",
+		"command": "workbench.action.openSettings"
+	},
+	{
+		"key": "ctrl+pageup",
+		"command": "workbench.action.previousEditorInGroup"
+	},
+	{
+		"key": "ctrl+pagedown",
+		"command": "workbench.action.nextEditorInGroup"
+	},
+	{
+		"key": "alt+f",
+		"command": "workbench.view.explorer"
+	},
+	{
+		"key": "alt+c",
+		"command": "workbench.view.scm"
+	},
+	{
+		"key": "alt+d",
+		"command": "workbench.action.chat.open"
+	},
+]
