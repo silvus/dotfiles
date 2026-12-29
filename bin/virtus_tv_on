@@ -68,7 +68,7 @@ niri_screens() {
     niri msg output "$top" off
   fi
   niri msg output "$tv" mode "${mode:-auto}"
-  niri msg output "$tv" position set 320 0
+  niri msg output "$tv" position set -- 320 -1080
   niri msg output "$tv" on
 }
 

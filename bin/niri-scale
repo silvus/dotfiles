@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+
+set -e
+set -u
+set -o pipefail
+
+# Change the scale of the focused screen in niri, by steps of 0.25 between 1 and 3.
+# Temporary: the values to keep are in config.kdl
+
+case "${1:-}" in
+	up) step=0.25 ;;
+	down) step=-0.25 ;;
+	*)
+		echo "Usage: $(basename "$0") <up|down>" >&2
+		exit 1
+		;;
+esac
+
+# Not below 1: the screen would get bigger and overlap the one next to it
+read -r output scale < <(niri msg --json focused-output | jq -r --argjson step "$step" '
+	"\(.name) \([[((.logical.scale / 0.25 | round) * 0.25 + $step), 1] | max, 3] | min)"')
+
+niri msg output "$output" scale "$scale"

@@ -5,7 +5,8 @@
 
 // Screens of every machine, matched by "make model serial": unknown ones are ignored.
 // Get the names with: niri msg outputs
-// Screens not listed here use their preferred mode and are placed from left to right.
+// Screens not listed here use their preferred mode and are placed on the right, always at y=0:
+// keep the main screens at y=0 too, to be next to them (projector...).
 //
 // focus-at-startup: screen focused at login. Several can have it: the first one plugged wins.
 // The screen of the numbered workspaces is set by open-on-output, below.
@@ -15,12 +16,12 @@
 // ---------------------------------------------------------------------
 output "Beihai Century Joint Innovation Technology Co.,Ltd PANO XL Unknown" {
     mode "2560x1080@60"
-    position x=0 y=1080
+    position x=0 y=0
     focus-at-startup
 }
 output "ASUSTek COMPUTER INC ASUS VP278 JALMTF050337" {
     mode "1920x1080@60"
-    position x=320 y=0
+    position x=320 y=-1080
 }
 // TV, always plugged: off by default, bin/virtus_tv_on turns it on
 output "LG Electronics LG TV SSCR2 0x01010101" {
@@ -30,11 +31,11 @@ output "LG Electronics LG TV SSCR2 0x01010101" {
 // ---------------------------------------------------------------------
 // Work laptop
 // ---------------------------------------------------------------------
-// Built-in screen, always the main one. At home, below the ASUS (1080 high, see above).
+// Built-in screen, always the main one. At home, below the ASUS (see above).
 // Without a scale, niri guesses a bigger one from the screen size
 output "eDP-1" {
     scale 1
-    position x=320 y=1080
+    position x=320 y=0
     focus-at-startup
 }
 
@@ -167,16 +168,21 @@ debug {
 window-rule {
     // On the secondary screen, or the focused workspace if it is not plugged.
     // No open-on-workspace here: it would win over the screen
-    match app-id=r#"(?i)^teams-for-linux"#
+    match app-id="^teams-for-linux"
     open-on-output "ASUSTek COMPUTER INC ASUS VP278 JALMTF050337"
 }
 window-rule {
-    match app-id=r#"^(firefox|org\.mozilla\.firefox|firefox_firefox)$"#
+    match app-id="firefox$"
     open-on-workspace "1-web"
 }
 window-rule {
     match app-id=r#"(?i)^(jetbrains-phpstorm|dev\.zed\.Zed|(vs)?codium|code|lite-xl|pragtical|emacs)"#
     open-on-workspace "2-code"
+}
+window-rule {
+    // They ask to be maximized, which removes the border
+    match app-id="(?i)^jetbrains-"
+    open-maximized-to-edges false
 }
 window-rule {
     match app-id=r#"(?i)^(chromium|obsidian|zim|vnote)"#
@@ -187,19 +193,19 @@ window-rule {
     open-on-workspace "4-files"
 }
 window-rule {
-    match app-id=r#"(?i)^(org\.mozilla\.)?thunderbird"#
+    match app-id="(?i)thunderbird"
     open-on-workspace "5-mail"
 }
 window-rule {
-    match app-id=r#"(?i)^(steam|(org\.prismlauncher\.)?prismlauncher)"#
+    match app-id="(?i)^steam|prismlauncher"
     open-on-workspace "6-games"
 }
 window-rule {
-    match app-id=r#"(?i)^(libreoffice|simple-scan|gnumeric|gimp|krita|freecad|org\.freecad)"#
+    match app-id="(?i)^(libreoffice|simple-scan|gnumeric|gimp|krita)|freecad"
     open-on-workspace "7-office"
 }
 window-rule {
-    match app-id=r#"(?i)^(godot|gparted|transmission|slack|discord|lutris|(org\.pulseaudio\.)?pavucontrol|movies?$)"#
+    match app-id="(?i)^(godot|gparted|transmission|slack|discord|lutris|movies?$)|pavucontrol"
     open-on-workspace "8-misc"
 }
 window-rule {
@@ -236,7 +242,7 @@ window-rule {
 
 // Hide the password manager from screen sharing
 window-rule {
-    match app-id=r#"^org\.keepassxc\.KeePassXC$"#
+    match app-id="(?i)keepassxc"
     block-out-from "screen-capture"
 }
 
@@ -278,6 +284,9 @@ binds {
     Mod+Shift+less { focus-workspace-down; }
     Mod+WheelScrollUp   cooldown-ms=150 { focus-workspace-up; }
     Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+    // Scale of the focused screen, until niri restarts or reloads its config
+    Mod+Shift+WheelScrollUp   cooldown-ms=150 { spawn "~/.dotfiles/bin/niri-scale" "up"; }
+    Mod+Shift+WheelScrollDown cooldown-ms=150 { spawn "~/.dotfiles/bin/niri-scale" "down"; }
     Mod+U hotkey-overlay-title="Urgent window" { spawn-sh "niri msg --json windows | jq 'first(.[] | select(.is_urgent)) | .id' | xargs -r niri msg action focus-window --id"; }
     Mod+A { toggle-overview; }
 
@@ -289,8 +298,9 @@ binds {
     // Focus, across screens. In the overview, the arrows without Mod also go through the workspaces
     Mod+Left  { focus-column-or-monitor-left; }
     Mod+Right { focus-column-or-monitor-right; }
-    Mod+Up    { focus-window-or-monitor-up; }
-    Mod+Down  { focus-window-or-monitor-down; }
+    // Window above / below, even on another workspace, then the other screen. Mod+L/H: directly the other screen
+    Mod+Up    hotkey-overlay-title="Window above, on any workspace" { spawn "~/.dotfiles/bin/niri-focus" "up"; }
+    Mod+Down  hotkey-overlay-title="Window below, on any workspace" { spawn "~/.dotfiles/bin/niri-focus" "down"; }
     Mod+J     { focus-column-or-monitor-left; }
     Mod+K     { focus-column-or-monitor-right; }
     Mod+Home  { focus-column-first; }
@@ -346,7 +356,8 @@ binds {
     Mod+Return hotkey-overlay-title="Terminal" { spawn "wezterm"; }
     Mod+Space  hotkey-overlay-title="Launcher" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
     Mod+E      { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
-    Mod+Shift+F hotkey-overlay-title="Files" { spawn-sh "xdg-open ~"; }
+    // Thunar, or Nautilus on Ubuntu. Not xdg-open: depends on the default application for folders
+    Mod+Shift+F hotkey-overlay-title="Files" { spawn-sh "if command -v thunar >/dev/null; then exec thunar ~; else exec nautilus --new-window ~; fi"; }
 
     // Both reload their config on save, but the bar can lose its widgets: restart it
     Mod+Shift+R hotkey-overlay-title="Reload niri and Noctalia" { spawn-sh "niri msg action load-config-file; systemctl --user restart noctalia.service"; }

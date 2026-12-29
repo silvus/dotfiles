@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+
+set -e
+set -u
+set -o pipefail
+
+# Focus the window above / below in niri:
+# in the same column, else on the next workspace with windows (empty ones are skipped),
+# else on the screen above / below.
+
+direction="${1:-}"
+case "$direction" in
+	up | down) ;;
+	*)
+		echo "Usage: $(basename "$0") <up|down>" >&2
+		exit 1
+		;;
+esac
+
+action=$({ niri msg --json windows; niri msg --json workspaces; } | jq -rs --arg dir "$direction" '
+	(if $dir == "down" then 1 else -1 end) as $step
+	| .[0] as $windows | .[1] as $workspaces
+	| first($workspaces[] | select(.is_focused)) as $ws
+	# [column, position in the column], null if floating or nothing is focused
+	| (first($windows[] | select(.is_focused)) // {}) as $win
+	| $win.layout.pos_in_scrolling_layout as $pos
+	| if $pos != null and any($windows[];
+			.workspace_id == $win.workspace_id
+			and .layout.pos_in_scrolling_layout == [$pos[0], $pos[1] + $step])
+		then "focus-window-\($dir)"
+		else
+			[$workspaces[]
+				| select(.output == $ws.output and .active_window_id != null)
+				| select((.idx - $ws.idx) * $step > 0)]
+			| if length > 0
+				then "focus-window --id \(min_by(.idx * $step).active_window_id)"
+				else "focus-monitor-\($dir)"
+				end
+		end')
+
+# shellcheck disable=SC2086 # Action and its arguments
+niri msg action $action
