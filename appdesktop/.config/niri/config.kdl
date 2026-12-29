@@ -30,15 +30,13 @@ output "LG Electronics LG TV SSCR2 0x01010101" {
 // ---------------------------------------------------------------------
 // Work laptop
 // ---------------------------------------------------------------------
-// Dock, main screen
-// output "Some Company Model SERIAL" {
-//     position x=0 y=0
-//     focus-at-startup
-// }
-// output "eDP-1" {
-//     scale 1
-//     position x=0 y=1080
-// }
+// Built-in screen, always the main one. At home, below the ASUS (1080 high, see above).
+// Without a scale, niri guesses a bigger one from the screen size
+output "eDP-1" {
+    scale 1
+    position x=320 y=1080
+    focus-at-startup
+}
 
 // ---------------------------------------------------------------------
 // Input
@@ -71,17 +69,20 @@ input {
 // Workspaces (awesome tags), always there and in this order.
 // The bar shows the first character. Used by name in the rules and the keys.
 // ---------------------------------------------------------------------
-// Tied to the ultrawide of virtus, else they open on the ASUS. Other machines: first screen
-workspace "1-web" { open-on-output "Beihai Century Joint Innovation Technology Co.,Ltd PANO XL Unknown"; }
-workspace "2-code" { open-on-output "Beihai Century Joint Innovation Technology Co.,Ltd PANO XL Unknown"; }
-workspace "3-teams" { open-on-output "Beihai Century Joint Innovation Technology Co.,Ltd PANO XL Unknown"; }
-workspace "4-files" { open-on-output "Beihai Century Joint Innovation Technology Co.,Ltd PANO XL Unknown"; }
-workspace "5-mail" { open-on-output "Beihai Century Joint Innovation Technology Co.,Ltd PANO XL Unknown"; }
-workspace "6-games" { open-on-output "Beihai Century Joint Innovation Technology Co.,Ltd PANO XL Unknown"; }
-workspace "7-office" { open-on-output "Beihai Century Joint Innovation Technology Co.,Ltd PANO XL Unknown"; }
-workspace "8-misc" { open-on-output "Beihai Century Joint Innovation Technology Co.,Ltd PANO XL Unknown"; }
-workspace "9-private" { open-on-output "Beihai Century Joint Innovation Technology Co.,Ltd PANO XL Unknown"; }
-workspace "0-term" { open-on-output "Beihai Century Joint Innovation Technology Co.,Ltd PANO XL Unknown"; }
+// All on the main screen (built-in one of the work laptop). The other screens have no named
+// workspace, so a single one each (niri adds an empty one below once it is used).
+// For niri on virtus, replace eDP-1 with the ultrawide, else they can open on the ASUS:
+// "Beihai Century Joint Innovation Technology Co.,Ltd PANO XL Unknown"
+workspace "1-web" { open-on-output "eDP-1"; }
+workspace "2-code" { open-on-output "eDP-1"; }
+workspace "3-write" { open-on-output "eDP-1"; }
+workspace "4-files" { open-on-output "eDP-1"; }
+workspace "5-mail" { open-on-output "eDP-1"; }
+workspace "6-games" { open-on-output "eDP-1"; }
+workspace "7-office" { open-on-output "eDP-1"; }
+workspace "8-misc" { open-on-output "eDP-1"; }
+workspace "9-private" { open-on-output "eDP-1"; }
+workspace "0-term" { open-on-output "eDP-1"; }
 
 // ---------------------------------------------------------------------
 // Look: dark blue, same colors as noctalia/palettes/DarkBlue.json
@@ -147,10 +148,6 @@ screenshot-path "~/Pictures/Screenshots/%Y-%m-%d_%H-%M-%S.png"
 spawn-sh-at-startup "exec wezterm start --class guaketerm -- ~/.dotfiles/bin/tmuxdev"
 // Goes to 1-web, see the rules
 spawn-at-startup "firefox"
-// Goes to 5-mail
-spawn-sh-at-startup "[ \"$(uname -n)\" = virtus ] && exec thunderbird"
-// Work laptop (Ubuntu), if installed: go to 2-code and 3-teams. The PATH is for JetBrains Toolbox
-spawn-sh-at-startup r#"grep -q '^ID=ubuntu' /etc/os-release || exit 0; PATH="$PATH:$HOME/.local/share/JetBrains/Toolbox/scripts"; for app in phpstorm teams-for-linux; do command -v $app >/dev/null && $app & done"#
 
 // No keys for the built-in window switcher: Alt+Tab is for tmux (last window)
 recent-windows {
@@ -168,6 +165,12 @@ debug {
 // Get the app-id with: niri msg pick-window
 // ---------------------------------------------------------------------
 window-rule {
+    // On the secondary screen, or the focused workspace if it is not plugged.
+    // No open-on-workspace here: it would win over the screen
+    match app-id=r#"(?i)^teams-for-linux"#
+    open-on-output "ASUSTek COMPUTER INC ASUS VP278 JALMTF050337"
+}
+window-rule {
     match app-id=r#"^(firefox|org\.mozilla\.firefox|firefox_firefox)$"#
     open-on-workspace "1-web"
 }
@@ -176,8 +179,8 @@ window-rule {
     open-on-workspace "2-code"
 }
 window-rule {
-    match app-id=r#"(?i)^(teams-for-linux|chromium|obsidian|zim|vnote)"#
-    open-on-workspace "3-teams"
+    match app-id=r#"(?i)^(chromium|obsidian|zim|vnote)"#
+    open-on-workspace "3-write"
 }
 window-rule {
     match app-id=r#"(?i)^(thunar|pcmanfm|nemo|org\.gnome\.nautilus)"#
@@ -246,7 +249,7 @@ binds {
     // Workspaces: again on the same number goes back to the previous one
     Mod+1 { focus-workspace "1-web"; }
     Mod+2 { focus-workspace "2-code"; }
-    Mod+3 { focus-workspace "3-teams"; }
+    Mod+3 { focus-workspace "3-write"; }
     Mod+4 { focus-workspace "4-files"; }
     Mod+5 { focus-workspace "5-mail"; }
     Mod+6 { focus-workspace "6-games"; }
@@ -257,7 +260,7 @@ binds {
 
     Mod+Shift+1 { move-window-to-workspace "1-web"; }
     Mod+Shift+2 { move-window-to-workspace "2-code"; }
-    Mod+Shift+3 { move-window-to-workspace "3-teams"; }
+    Mod+Shift+3 { move-window-to-workspace "3-write"; }
     Mod+Shift+4 { move-window-to-workspace "4-files"; }
     Mod+Shift+5 { move-window-to-workspace "5-mail"; }
     Mod+Shift+6 { move-window-to-workspace "6-games"; }
