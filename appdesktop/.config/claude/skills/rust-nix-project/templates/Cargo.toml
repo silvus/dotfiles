@@ -1,0 +1,17 @@
+[package]
+name = "CHANGEME"
+version = "0.1.0"
+edition = "2024"
+# The only place the Rust version is set: flake.nix reads it.
+rust-version = "CHANGEME"
+description = "CHANGEME"
+publish = false
+
+[dependencies]
+# Error handling
+anyhow = "1"
+
+[profile.release]
+# lto and codegen-units stay at their defaults: a parallel build, quick on
+# small hosts that compile it during nixos-rebuild.
+strip = "debuginfo"
