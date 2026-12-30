@@ -486,12 +486,12 @@ keys.global = awful.util.table.join(
 	end, { description = "make a printscreen", group = "launcher" }),
 
 	-- Insert current date / date and time
-	-- --clearmodifiers releases the held modkey while typing
+	-- Release the modifiers first: --clearmodifiers would press them again after typing (stuck Super)
 	awful.key({ modkey }, "d", function()
-		awful.spawn.with_shell('xdotool type --clearmodifiers "$(date "+%Y-%m-%d")"')
+		awful.spawn.with_shell('xdotool keyup Super_L Super_R && xdotool type "$(date "+%Y-%m-%d")"')
 	end, { description = "insert current date", group = "launcher" }),
 	awful.key({ modkey, "Shift" }, "d", function()
-		awful.spawn.with_shell('xdotool type --clearmodifiers "$(date "+%Y-%m-%d %H:%M")"')
+		awful.spawn.with_shell('xdotool keyup Super_L Super_R Shift_L Shift_R && xdotool type "$(date "+%Y-%m-%d %H:%M")"')
 	end, { description = "insert current date and time", group = "launcher" }),
 
 	-- Reload
