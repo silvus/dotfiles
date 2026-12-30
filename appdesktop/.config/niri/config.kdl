@@ -401,6 +401,10 @@ binds {
     Print      { screenshot; }
     Ctrl+Print { screenshot-screen; }
     Alt+Print  { screenshot-window; }
+    // Same, for keyboards without a Print key
+    Mod+Shift+P hotkey-overlay-title="Screenshot (select a region)" { screenshot; }
+    Mod+Ctrl+P  hotkey-overlay-title="Screenshot the screen" { screenshot-screen; }
+    Mod+Alt+P   hotkey-overlay-title="Screenshot the window" { screenshot-window; }
 
     // Insert the date / date and time
     Mod+D       hotkey-overlay-title="Insert the date" { spawn-sh "wtype \"$(date '+%Y-%m-%d')\""; }
