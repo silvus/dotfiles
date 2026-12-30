@@ -240,10 +240,28 @@ window-rule {
     default-floating-position x=10 y=10 relative-to="bottom-right"
 }
 
-// Hide the password manager from screen sharing
+// Hide passwords and clipboard history from screen sharing and screenshots
 window-rule {
     match app-id="(?i)keepassxc"
+    match app-id="(?i)^(pinentry|gcr-prompter|copyq)"
     block-out-from "screen-capture"
+}
+
+// Hide private messages from screen sharing
+window-rule {
+    match app-id=r#"(?i)^(signal|org\.signal\.)"#
+    match app-id="(?i)thunderbird"
+    match app-id="^teams-for-linux"
+    block-out-from "screencast"
+}
+
+// Hide the notifications from screen sharing (still in my own screenshots)
+layer-rule {
+    match namespace="^noctalia-notification$"
+    // Control center (notification history) and clipboard history, but not the
+    // launcher and session menu: those are floating, "noctalia-panel"
+    match namespace="^noctalia-attached-panel$"
+    block-out-from "screencast"
 }
 
 // ---------------------------------------------------------------------
