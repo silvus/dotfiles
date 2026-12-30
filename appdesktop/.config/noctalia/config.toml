@@ -20,6 +20,9 @@ speed = 2.0
 [shell.panel]
 launcher_placement = "floating"
 session_placement = "floating"
+# Attached: niri hides the attached panels from screen sharing (see config.kdl)
+clipboard_placement = "attached"
+control_center_placement = "attached"
 
 # Locking is done by swaylock (bin/lock-screen): the Noctalia lock screen
 # rejects every password when it is installed by nix on Ubuntu
@@ -133,7 +136,7 @@ widget_spacing = 8
 # Icons
 [[bar.main.capsule_group]]
 id = "status"
-members = ["mic", "volume", "battery", "notifications"]
+members = ["network", "mic", "volume", "battery", "notifications"]
 fill = "surface_container"
 radius = 4
 padding = 6
@@ -165,7 +168,7 @@ active_opacity = 1.0
 inactive_opacity = 0.4
 active_indicator_color = "#ffffff"
 
-# Not in the bar, the control center has it. To show it: add "network" to a group
+# Connection icon, plus a shield when a NetworkManager VPN is up
 [widget.network]
 show_label = false
 vpn_status = "both"
