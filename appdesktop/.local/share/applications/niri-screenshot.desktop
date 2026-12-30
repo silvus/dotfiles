@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=Screenshot
+Comment=Select a region to capture (niri)
+Keywords=screenshot;capture;print;region;screen;
+# Wait for the launcher to close, or it would be in the picture
+Exec=sh -c "sleep 0.5; exec niri msg action screenshot"
+TryExec=niri
+Icon=applets-screenshooter
+Terminal=false
+Categories=Utility;
+Actions=screen;window;
+
+[Desktop Action screen]
+Name=Screenshot the screen
+Exec=sh -c "sleep 0.5; exec niri msg action screenshot-screen"
+
+[Desktop Action window]
+Name=Screenshot the window
+Exec=sh -c "sleep 0.5; exec niri msg action screenshot-window"

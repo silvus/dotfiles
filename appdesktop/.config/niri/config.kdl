@@ -393,7 +393,7 @@ binds {
     XF86AudioRewind  { spawn "~/.dotfiles/bin/music-ctl" "rewind"; }
     XF86AudioForward { spawn "~/.dotfiles/bin/music-ctl" "forward"; }
     Pause      { spawn "~/.dotfiles/bin/music-ctl" "play"; }
-    Mod+P      { spawn "~/.dotfiles/bin/music-ctl" "play"; }
+    Mod+Shift+Space hotkey-overlay-title="Play / pause" { spawn "~/.dotfiles/bin/music-ctl" "play"; }
     // Mod+Shift+Home { spawn "~/.dotfiles/bin/music-ctl" "next"; }
     // Mod+Insert { spawn "~/.dotfiles/bin/music-ctl" "previous"; }
 
@@ -402,7 +402,8 @@ binds {
     Ctrl+Print { screenshot-screen; }
     Alt+Print  { screenshot-window; }
     // Same, for keyboards without a Print key
-    Mod+Shift+P hotkey-overlay-title="Screenshot (select a region)" { screenshot; }
+    Mod+P       hotkey-overlay-title="Screenshot (select a region)" { screenshot; }
+    Mod+Shift+P { screenshot; }
     Mod+Ctrl+P  hotkey-overlay-title="Screenshot the screen" { screenshot-screen; }
     Mod+Alt+P   hotkey-overlay-title="Screenshot the window" { screenshot-window; }
 
