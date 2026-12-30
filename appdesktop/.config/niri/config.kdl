@@ -435,3 +435,9 @@ binds {
     // Way out, even if Noctalia is stuck (asks for confirmation)
     Ctrl+Alt+Delete allow-inhibiting=false { quit; }
 }
+
+// ---------------------------------------------------------------------
+// Settings of this machine only, not in git (template: custom_templates/niri.kdl)
+// Keep it last, to override the settings above
+// ---------------------------------------------------------------------
+include optional=true "~/.dotfiles/custom/niri.kdl"

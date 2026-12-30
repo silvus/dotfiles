@@ -1,0 +1,31 @@
+// Environment specific configuration
+// Included at the end of appdesktop/.config/niri/config.kdl, reloaded on save.
+// Check with: niri validate
+//
+// - binds: replace the same key
+// - layout, flags: change only what is written here
+// - window-rule, layer-rule: added after the others, the last one wins
+// - output, workspace: only new ones, those already in config.kdl are ignored here
+
+// Screen (names: niri msg outputs)
+// output "DP-1" {
+//     mode "1920x1080@60"
+//     scale 1
+//     position x=0 y=0
+// }
+
+// Keys
+// binds {
+//     Mod+Return { spawn "alacritty"; }
+// }
+
+// Look
+// layout {
+//     gaps 8
+// }
+
+// Window rule (app-id: niri msg pick-window)
+// window-rule {
+//     match app-id="^mpv$"
+//     open-floating false
+// }
