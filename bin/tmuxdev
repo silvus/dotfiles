@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import cast
 
 __author__ = "Silvus"
-__version__ = "2026.09"
+__version__ = "2027.01"
 
 DOTFILES_HOME = Path.home() / ".dotfiles"
 HISTORY_TRACK = Path.home() / ".tmux_sessionizer_history"
@@ -380,26 +380,36 @@ def open_in_session(name: str, start_path: str, open_command: str) -> None:
     _ = subprocess.run(["tmux", "switch-client", "-t", name], check=False)
 
 
+def unique_name(name: str, taken: list[str]) -> str:
+    """name, or name-N with the first N >= 1 not in taken."""
+    if name not in taken:
+        return name
+    index = 1
+    while f"{name}-{index}" in taken:
+        index += 1
+    return f"{name}-{index}"
+
+
 def open_in_window(name: str, start_path: str, open_command: str) -> None:
-    # Check if a window with the selected name exists in MAIN_SESSION specifically
+    # Always a new window in MAIN_SESSION: a project already open there gets a
+    # numbered suffix. name stays the project key for run_custom_init.
     window_list = subprocess.run(
         ["tmux", "list-windows", "-t", MAIN_SESSION, "-F", "#W"],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     )
-    window_names = window_list.stdout.decode().splitlines()
-    if name not in window_names:
-        # Trailing colon targets the session (next free index), not the
-        # window named MAIN_SESSION -- bare "-t main" collides with that
-        # window's own index when base-index puts it at 1.
-        new_window_cmd = ["tmux", "new-window", "-t", build_target(MAIN_SESSION)]
-        new_window_cmd += ["-n", name, "-c", start_path]
-        if open_command:
-            new_window_cmd.append(open_command)
-        _ = subprocess.run(new_window_cmd, check=False)
-        run_custom_init(name, start_path, build_target(MAIN_SESSION, name))
+    window_name = unique_name(name, window_list.stdout.decode().splitlines())
+    # Trailing colon targets the session (next free index), not the
+    # window named MAIN_SESSION -- bare "-t main" collides with that
+    # window's own index when base-index puts it at 1.
+    new_window_cmd = ["tmux", "new-window", "-t", build_target(MAIN_SESSION)]
+    new_window_cmd += ["-n", window_name, "-c", start_path]
+    if open_command:
+        new_window_cmd.append(open_command)
+    _ = subprocess.run(new_window_cmd, check=False)
+    run_custom_init(name, start_path, build_target(MAIN_SESSION, window_name))
 
-    _ = subprocess.run(["tmux", "select-window", "-t", name], check=False)
+    _ = subprocess.run(["tmux", "select-window", "-t", window_name], check=False)
     _ = subprocess.run(["tmux", "switch-client", "-t", MAIN_SESSION], check=False)
 
 
