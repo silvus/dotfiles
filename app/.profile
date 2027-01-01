@@ -44,6 +44,8 @@ export RUFF_CACHE_DIR="$XDG_CACHE_HOME/ruff"
 export CARGO_HOME="$XDG_DATA_HOME/cargo"
 export RUSTUP_HOME="$XDG_DATA_HOME/rustup"
 export CLAUDE_CONFIG_DIR="$XDG_CONFIG_HOME/claude"
+# Claude Code fullscreen renderer (alternate screen) to survive tmux pane resizes
+export CLAUDE_CODE_NO_FLICKER=1
 
 
 # Locales
